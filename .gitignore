@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars*
+.env*
+*.tsbuildinfo
+test-results/
+playwright-report/
+worker-configuration.d.ts
+.claude/worktrees/
+# Real songs, exports, imports and mic samples never enter this repo (docs/plan.md, S4-S6).
+private/

@@ -1,0 +1,8 @@
+// Plucked nylon-ish strings and a click, all synthesised (Karplus-Strong), so the prototype ships no recordings.
+const Sound={on:true,ctx:null,buf:{},
+  start(){if(!this.ctx){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}this.ctx=new (window.AudioContext||webkitAudioContext)();this.out=this.ctx.createGain();this.out.gain.value=.5;this.out.connect(this.ctx.destination)}if(this.ctx.state!='running')this.ctx.resume();return this.ctx},
+  string(m){if(this.buf[m])return this.buf[m];const c=this.ctx,sr=c.sampleRate,f=440*2**((m-69)/12),n=Math.round(sr/f),len=sr*2.2|0,b=c.createBuffer(1,len,sr),d=b.getChannelData(0);let p=0;for(let i=0;i<n;i++){p=p*.55+(Math.random()*2-1)*.45;d[i]=p}for(let i=n;i<len;i++)d[i]=(d[i-n]*.5+d[i-n+1<i?i-n+1:i-n]*.5)*.9965;return this.buf[m]=b},
+  pluck(m,{at=0,cents=0,vol=.5}={}){if(!this.on)return;const c=this.start(),s=c.createBufferSource(),g=c.createGain();s.buffer=this.string(m);s.playbackRate.value=2**(cents/1200);g.gain.value=vol;s.connect(g).connect(this.out);s.start(c.currentTime+at)},
+  strum(ch,{capo=0,vol=.34}={}){notesOf(ch).filter(x=>x!=null).forEach((m,i)=>this.pluck(m+capo,{at:i*.018,vol}))},
+  muted(){if(!this.on)return;const c=this.start(),b=c.createBuffer(1,2400,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<2400;i++)d[i]=(Math.random()*2-1)*(1-i/2400)**5*.5;const s=c.createBufferSource();s.buffer=b;s.connect(this.out);s.start()},
+  tick(hi){if(!this.on)return;const c=this.start(),o=c.createOscillator(),g=c.createGain();o.frequency.value=hi?1500:1050;g.gain.setValueAtTime(.16,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.05);o.connect(g).connect(this.out);o.start();o.stop(c.currentTime+.06)}};

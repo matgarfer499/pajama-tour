@@ -1,0 +1,28 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>El tebeo</title><style>
+@font-face{font-family:Sha;src:url(../fonts/shantell.woff2);font-weight:400 800}
+*{box-sizing:border-box;margin:0}html,body{height:100%}body{width:393px;height:852px;overflow:hidden;position:relative;-webkit-font-smoothing:antialiased}svg{display:block}nav{display:flex;justify-content:space-around;position:absolute;left:0;right:0;bottom:0;height:84px;padding:9px 12px 0}nav a{display:grid;justify-items:center;align-content:start;gap:2px;font-size:12px;width:80px}button{font:inherit;border:0}
+body{background:#fff;color:#17141F;font:600 15px Sha}#s{position:absolute;inset:0}
+.b{position:absolute;left:14px;right:14px;bottom:96px;height:62px;border-radius:12px;background:#FF5C7A;border:3px solid #17141F;color:#17141F;font:800 20px Sha;box-shadow:4px 4px 0 #17141F}
+nav{border-top:3px solid #17141F;background:#fff}nav .on{color:#17141F}nav a{color:#5F5A6B}nav .on svg{fill:#FFD21F}
+</style><svg id="s" viewBox="0 0 393 852"></svg><button class="b">Empezar, 15 minutos</button><div id="n"></div><script src="lib.js"></script><script>
+const I='#17141F';const pan=(id,d,f,inner)=>`<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})"><path d="${d}" fill="${f}"/>${inner}</g><path d="${d}" fill="none" stroke="${I}" stroke-width="3.500" stroke-linejoin="round"/>`;
+const cap=(x,y,w,t,c='#FFD21F')=>`<path d="M${x},${y}h${w}v26h${-w}z" fill="${c}" stroke="${I}" stroke-width="2.500"/><text x="${x+w/2}" y="${y+18.500}" text-anchor="middle" font-family="Sha" font-weight="700" font-size="14" fill="${I}">${t}</text>`;
+const T=(x,y,t,z=15,a='middle',w=700)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-family="Sha" font-weight="${w}" font-size="${z}" fill="${I}">${t}</text>`;
+s.innerHTML=`<defs><pattern id="dt" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="3.500" cy="3.500" r="1.600" fill="#1C8FC4"/></pattern><pattern id="dp" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="3.500" cy="3.500" r="1.700" fill="#E23E63" opacity=".55"/></pattern></defs>
+${pan('p1','M14,60L379,60L379,392L14,410Z','#56C5F0',`
+<path d="M14,60H379V250L14,190Z" fill="url(#dt)"/>
+<g stroke="${I}" stroke-width="3" stroke-linejoin="round"><path d="M26,150h84v98H26z" fill="#fff"/><path d="M34,158h68v82H34z" fill="#2B3A8C"/><path d="M34,226l14,-16 12,8 16,-20 26,18v24H34z" fill="#17141F"/><circle cx="84" cy="180" r="11" fill="#FFF3B8"/>
+<path d="M0,340H400V420H0z" fill="#FFB08A"/><path d="M0,300C20,286 78,286 92,304V372H0Z" fill="#FF7F99"/><path d="M4,280q34,-14 60,4l-4,26H4z" fill="#fff"/>
+<path d="M316,372V300h70v72z" fill="#C97B4A"/><path d="M322,310h60M322,334h60" fill="none"/><path d="M350,300v-30" fill="none" stroke-width="5"/><path d="M328,274l10,-38h26l10,38z" fill="#FFD21F"/></g>
+<ellipse cx="206" cy="374" rx="112" ry="16" fill="#FFD21F" stroke="${I}" stroke-width="3"/>
+<g transform="translate(98,144) scale(.95)">${player({ink:I,w:3,pj:'#FFC2CF',pj2:'#FF9DB2',skin:'#F5B58D',hair:I,slip:'#FF5C7A',stool:'#C97B4A',g:{top:'#FFC04D',side:'#C9702B',dark:'#3A2018',rose:'#FF5C7A'},pat:'<path d="M80,86V170M90,98V170M110,98V170M120,86V170" stroke="#fff" stroke-width="4"/>'})}</g>
+<g><path d="M232,72h132q8,0 8,8v50q0,8 -8,8h-78l-36,22 8,-22h-26q-8,0 -8,-8V80q0,-8 8,-8z" fill="#fff" stroke="${I}" stroke-width="3" stroke-linejoin="round"/>${T(298,99,'Hoy estreno',16)}${T(298,122,'el acorde D',16)}</g>`)}
+${cap(14,60,162,'12 días practicados')}
+${pan('p2','M14,420L98,416L92,556L14,556Z','#FFD21F',`<g transform="translate(35,452) scale(1.700)" fill="none" stroke="${I}" stroke-width="2" stroke-linecap="round">${ICON.peg}</g>`)}
+${pan('p3','M108,415L194,411L200,556L102,556Z','#A58BF0',`${T(150,474,'Em',26,'middle',800)}${T(154,506,'Am',26,'middle',800)}`)}
+${pan('p4','M204,410L288,406L282,556L210,556Z','#FF9A3D',`<g transform="translate(224,424) scale(.72)">${chord('D',I,{fg:I,w:60})}</g>${T(246,512,'D',30,'middle',800)}`)}
+${pan('p5','M298,405L379,401L379,556L292,556Z','#FF8FA6',`<path d="M290,400h100v160h-100z" fill="url(#dp)"/><g transform="translate(316,446) scale(1.800)" fill="#fff" stroke="${I}" stroke-width="2" stroke-linejoin="round">${ICON.song}</g>`)}
+${cap(14,530,80,'Afinar 2','#fff')}${cap(104,530,94,'Repasar 4','#fff')}${cap(212,530,70,'Nuevo 4','#fff')}${cap(294,530,85,'Canción 5','#fff')}
+${T(16,588,'¿Cuánto rato tienes?',16,'start')}
+${[['5 min',14],['15 min',138],['30 min',262]].map(([t,x],i)=>`<path d="M${x},602h117v50h-117z" fill="${i==1?'#56C5F0':'#fff'}" stroke="${I}" stroke-width="${i==1?3.500:2}"/>${T(x+58,633,t,17)}`).join('')}`;
+n.innerHTML=nav()</script></html>

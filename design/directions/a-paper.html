@@ -1,0 +1,37 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Teatro de papel</title><style>
+@font-face{font-family:Cap;src:url(../fonts/caprasimo.woff2)}@font-face{font-family:Han;src:url(../fonts/hanken.woff2);font-weight:400 800}
+*{box-sizing:border-box;margin:0}html,body{height:100%}body{width:393px;height:852px;overflow:hidden;position:relative;-webkit-font-smoothing:antialiased}svg{display:block}nav{display:flex;justify-content:space-around;position:absolute;left:0;right:0;bottom:0;height:84px;padding:9px 12px 0}nav a{display:grid;justify-items:center;align-content:start;gap:2px;font-size:12px;width:80px}button{font:inherit;border:0}
+body{background:#0F4757;color:#FFFDF5;font:500 15px Han}
+#s{position:absolute;inset:0}.t{position:absolute;left:0;right:0;top:592px;padding:0 24px}
+h1{font:400 25px/1.1 Cap}.t p{margin-top:5px;color:#BFE3DC}
+.b{position:absolute;left:20px;right:20px;bottom:98px;height:62px;border-radius:18px 14px 20px 13px;background:#F2B134;color:#3A1D14;font:400 21px Cap;box-shadow:0 5px 0 #B87710,0 12px 18px #0006}
+nav{background:#0A3643;color:#9CC9C6}nav .on{color:#F2B134}
+</style><svg id="s" viewBox="0 0 393 852"></svg>
+<div class="t"><h1>Hoy estrenas el acorde D</h1><p>Próximo concierto: el salón. Te falta el cambio A–D.</p></div>
+<button class="b">Empezar, 15 minutos</button><div id="n"></div><script src="lib.js"></script><script>
+const sc=(x,y,w,n,c,d)=>{const r=w/n;let p=`M${x},${y-300}V${y}`;for(let i=0;i<n;i++)p+=`a${r/2},${d} 0 0 0 ${r},0`;return `<path d="${p}V${y-300}Z" fill="${c}" filter="url(#sh)"/>`};
+const cur=(m,cs)=>`<g ${m?'transform="translate(393,0) scale(-1,1)"':''}>${cs.map((c,i)=>{const w=74-i*22;return `<path d="M-10,0H${w+16}C${w+14},180 ${w-18},260 ${w-30},330C${w-34},380 ${w-14},440 ${w-6},522H-10Z" fill="${c}" filter="url(#sh)"/>`}).join('')}</g>`;
+const prop=(x,l,a,g,t,u)=>`<path d="M${x},40V${l}" stroke="#FFF6DD" stroke-width="1.500"/><g transform="translate(${x},${l}) rotate(${a})"><g filter="url(#sh)">${g}</g><text y="79" text-anchor="middle" font-family="Han" font-weight="750" font-size="13.500" fill="#123F4C">${t}</text><text y="94" text-anchor="middle" font-family="Han" font-size="12" fill="#123F4C">${u}</text></g>`;
+const card=(c,i)=>`<path d="M-37,2L36,0L38,99L-36,101Z" fill="#FFFDF5"/><path d="M-30,8L30,7L31,62L-30,62Z" fill="${c}"/>${i}`;
+const star=(x,y,r)=>`<path transform="translate(${x},${y}) scale(${r})" d="M0,-5L1.400,-1.500L5,-1.500L2.200,.8L3.200,4.500L0,2.300L-3.200,4.500L-2.200,.8L-5,-1.500L-1.400,-1.500Z" fill="#FFE9A8"/>`;
+s.innerHTML=`<defs><filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="3.500" flood-color="#06222B" flood-opacity=".45"/></filter></defs>
+<rect width="393" height="520" fill="#F4B9A7"/>
+${[0,1,2,3,4,5,6,7].map(i=>`<path d="M${20+i*50},0h22V460h-22z" fill="#EFA793"/>`).join('')}
+<g filter="url(#sh)"><path d="M84,196h118v136H84z" fill="#FFFDF5"/></g><path d="M92,204h102v120H92z" fill="#23356B"/><g filter="url(#sh)"><path d="M92,296l22,-16 20,12 24,-20 36,22v30H92z" fill="#3E5AA0"/></g><circle cx="166" cy="236" r="15" fill="#FFE9A8"/><circle cx="173" cy="231" r="13" fill="#23356B"/>${star(112,228,1.200)}${star(134,254,.9)}${star(120,262,.6)}<path d="M143,204v120" stroke="#FFFDF5" stroke-width="5"/>
+<g filter="url(#sh)"><path d="M-5,470V352q8,-16 26,-14V470z" fill="#8C4A3B"/></g>
+<g filter="url(#sh)"><path d="M322,470V360h62v110z" fill="#8C4A3B"/><path d="M330,372h46v34h-46zM330,414h46v34h-46z" fill="#A65D49"/></g>
+<g filter="url(#sh)"><path d="M350,360v-34" stroke="#0F4757" stroke-width="5"/><path d="M330,330l9,-36h24l9,36z" fill="#F2B134"/></g>
+<path d="M372,330L420,470H250L330,330Z" fill="#FFE9A8" opacity=".22"/>
+<g filter="url(#sh)"><path d="M-10,462C80,452 300,450 403,464V560H-10Z" fill="#C2553E"/></g>
+<g filter="url(#sh)"><ellipse cx="200" cy="492" rx="128" ry="20" fill="#2E8C86"/></g><ellipse cx="200" cy="491" rx="106" ry="14" fill="#5FB7A8"/>
+<g transform="translate(83,236) scale(1.040)" filter="url(#sh)">${player({pj:'#5B7FD0',pj2:'#4465B4',slip:'#F2B134',pat:[[80,150],[122,160],[80,108],[122,112],[104,164]].map(p=>star(p[0],p[1],.9)).join('')})}</g>
+${cur(0,['#A8322B','#C8433A','#E0594B'])}${cur(1,['#A8322B','#C8433A','#E0594B'])}
+${sc(-6,62,405,7,'#A8322B',20)}${sc(-30,50,453,7,'#E0594B',18)}
+${prop(62,92,-3,card('#2E8C86','<g transform="translate(-12,22) scale(1.500)" stroke="#fff" fill="none" stroke-width="2" stroke-linecap="round">'+ICON.peg+'</g>'),'Afinar','2 min')}
+${prop(151,112,2,card('#5B4BA8','<text y="32" text-anchor="middle" font-family="Cap" font-size="21" fill="#fff">Em<tspan x="0" dy="23">Am</tspan></text>'),'Repasar','4 min')}
+${prop(240,96,-1,card('#E8782F','<g transform="translate(-25,20) scale(.56)">'+chord('D','#fff',{w:54})+'</g><text x="9" y="44" font-family="Cap" font-size="24" fill="#fff" text-anchor="start">D</text>'),'Nuevo','4 min')}
+${prop(329,114,3,card('#F2B134','<g transform="translate(-17,18) scale(1.500)" stroke="#3A1D14" fill="none" stroke-width="2">'+ICON.song+'</g>'),'Canción','5 min')}
+<g filter="url(#sh)"><path d="M-10,520C100,506 290,506 403,520V852H-10Z" fill="#0F4757"/></g>
+<path d="M-10,524C100,510 290,510 403,524" stroke="#F2B134" stroke-width="5" fill="none"/>
+${[[70,1,'5'],[196,3,'15'],[322,6,'30']].map(([x,n,t],k)=>{let g='';for(let i=0;i<n;i++){const cx=x+(i-(n-1)/2)*15;g+=`<path d="M${cx-6},548a6,6.500 0 0 1 12,0z" fill="${k==1?'#FFE9A8':'#3A7382'}"/>`+(k==1?`<path d="M${cx-5},539L${cx-10},516H${cx+10}L${cx+5},539Z" fill="#FFE9A8" opacity=".3"/>`:'')}return g+`<text x="${x}" y="567" text-anchor="middle" font-family="Han" font-weight="700" font-size="14" fill="${k==1?'#FFE9A8':'#9CC9C6'}">${t} min</text>`}).join('')}`;
+n.innerHTML=nav()</script></html>

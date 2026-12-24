@@ -1,0 +1,44 @@
+{
+	"name": "pajama-tour",
+	"private": true,
+	"version": "0.0.0",
+	"type": "module",
+	"license": "MIT",
+	"packageManager": "pnpm@11.20.0",
+	"engines": {
+		"node": ">=22"
+	},
+	"scripts": {
+		"dev": "vite",
+		"build": "vite build",
+		"check": "biome check && node scripts/check-song-files.ts --all",
+		"fix": "biome check --write",
+		"typecheck": "wrangler types && tsc --noEmit && tsc --noEmit -p worker",
+		"test": "vitest run",
+		"e2e": "playwright test"
+	},
+	"dependencies": {
+		"@tanstack/react-router": "^1.171.0",
+		"pitchy": "^4.1.0",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1",
+		"tailwind-variants": "^4.1.0",
+		"zod": "^4.6.7"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.6.12",
+		"@playwright/test": "^1.65.2",
+		"@tailwindcss/vite": "^4.3.5",
+		"@tanstack/router-plugin": "^1.170.1",
+		"@types/node": "^26.6.12",
+		"@types/react": "^19.3.4",
+		"@types/react-dom": "^19.3.0",
+		"@vitejs/plugin-react": "^6.4.0",
+		"lefthook": "^2.3.3",
+		"tailwindcss": "^4.3.5",
+		"typescript": "^7.1.2",
+		"vite": "^8.4.5",
+		"vitest": "^5.1.2",
+		"wrangler": "^4.177.0"
+	}
+}

@@ -6,7 +6,7 @@
  * shows the size).
  */
 import { useSyncExternalStore } from "react";
-import type { Entry, Event } from "@/contract/records";
+import type { Entry, Event, Song } from "@/contract/records";
 
 const PREFIX = "pajama.record:";
 /** `waiting` has not reached the server; `refused` reached it and was out of contract. */
@@ -100,6 +100,40 @@ export function retryRefused(): void {
 	changed();
 }
 
+type Happened = { at: string; body: Event };
+export type Records = {
+	/** In the order they happened. */
+	events: Happened[];
+	/** Newest first. */
+	songs: { id: string; at: string; body: Song }[];
+	settings: Readonly<Record<string, string | boolean>>;
+};
+let all: Records | undefined;
+
+function sorted(): Records {
+	const found: Records & { settings: Record<string, string | boolean> } = {
+		events: [],
+		songs: [],
+		settings: {},
+	};
+	for (const { kind, id, at, body } of records.values()) {
+		if (!body) continue;
+		if (kind === "event") found.events.push({ at, body });
+		if (kind === "song") found.songs.push({ id, at, body });
+		if (kind === "setting") found.settings[id] = body.value;
+	}
+	found.events.sort((a, b) => a.at.localeCompare(b.at));
+	found.songs.sort((a, b) => b.body.added_at.localeCompare(a.body.added_at));
+	return found;
+}
+
+/** Everything the learner has, as it is on this device. */
+export const useRecords = (): Records =>
+	useSyncExternalStore(subscribe, () => {
+		all ??= sorted();
+		return all;
+	});
+
 export type Summary = {
 	total: number;
 	waiting: number;
@@ -127,6 +161,7 @@ export function subscribe(listener: () => void): () => void {
 }
 listeners.add(() => {
 	summaryOf = undefined;
+	all = undefined;
 });
 
 export const useSummary = (): Summary =>

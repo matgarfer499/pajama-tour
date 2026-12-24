@@ -1,5 +1,5 @@
 import { defineConfig } from "@playwright/test";
-import { changes, guitar, slackE, tunedE } from "./e2e/guitar.ts";
+import { changes, guitar, minute, slackE, tunedE } from "./e2e/guitar.ts";
 
 const port = Number(process.env.E2E_PORT) || 4183;
 export const TOKEN = "e2e-token";
@@ -51,6 +51,7 @@ export default defineConfig({
 		ear("slack", slackE),
 		ear("tuned", tunedE),
 		ear("changes", changes),
+		ear("minute", minute),
 	],
 	// The real Worker over a local D1, started empty: the app and the API as deployed.
 	webServer: {

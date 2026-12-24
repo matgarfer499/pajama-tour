@@ -1,0 +1,91 @@
+/** Everything the app knows of the learner, worked out from what they did. Nothing here is stored. */
+import type { Event } from "../contract/records.ts";
+import { CHORDS, type Chord } from "../music/chords.ts";
+
+/** What a level asks for, besides tuning and chords. The number is its level. */
+export const CRITERIA = {
+	parts: 0,
+	"open-strings": 0,
+	diagrams: 0,
+	strum: 1,
+	"in-time": 1,
+} as const;
+export type Criterion = keyof typeof CRITERIA;
+
+export type Pair = readonly [Chord, Chord];
+/** The same pair, whichever chord comes first. */
+export const pairKey = (pair: readonly [string, string]) => [...pair].sort().join("-");
+
+export type Need = { name: "tune" | Criterion | `chord-${Chord}`; done: boolean };
+
+export type Progress = {
+	/** Days with practice, in order. */
+	days: string[];
+	/** Chords already taught, in the order they came. */
+	known: Chord[];
+	tuned: boolean;
+	passed: ReadonlySet<Criterion>;
+	/** Most changes in a minute, by pair. */
+	records: Readonly<Record<string, number>>;
+};
+
+const isChord = (name: string): name is Chord => (CHORDS as string[]).includes(name);
+const isCriterion = (name: string): name is Criterion => Object.hasOwn(CRITERIA, name);
+
+/** `events` in the order they happened. */
+export function progress(events: readonly Event[]): Progress {
+	const days = new Set<string>();
+	const known = new Set<Chord>();
+	const passed = new Set<Criterion>();
+	const records: Record<string, number> = {};
+	let tuned = false;
+	for (const event of events) {
+		// Tuning alone is not a day of practice.
+		if (event.type !== "tuned") days.add(event.day);
+		if (event.type === "tuned" && event.strings.length === 6) tuned = true;
+		if (event.type === "chord_clean" && isChord(event.chord)) known.add(event.chord);
+		if (event.type === "level_check" && event.passed && isCriterion(event.criterion))
+			passed.add(event.criterion);
+		if (event.type === "changes") {
+			const key = pairKey(event.pair);
+			records[key] = Math.max(records[key] ?? 0, event.count);
+		}
+	}
+	return { days: [...days].sort(), known: [...known], tuned, passed, records };
+}
+
+/** Goes at the pair today since the last time it got better. Three are a sign to slow down. */
+export function triesToday(events: readonly Event[], pair: Pair, day: string): number {
+	let best = 0;
+	let tries = 0;
+	for (const event of events) {
+		if (event.type !== "changes" || pairKey(event.pair) !== pairKey(pair)) continue;
+		if (event.count > best) {
+			best = event.count;
+			tries = 0;
+		} else if (event.day === day) tries++;
+	}
+	return tries;
+}
+
+/** What each venue asks before playing there. */
+export function needs({ known, passed, tuned }: Progress): [bedroom: Need[], livingRoom: Need[]] {
+	const criterion = (name: Criterion): Need => ({ name, done: passed.has(name) });
+	const chord = (name: Chord): Need => ({ name: `chord-${name}`, done: known.includes(name) });
+	return [
+		[
+			criterion("parts"),
+			{ name: "tune", done: tuned },
+			criterion("open-strings"),
+			criterion("diagrams"),
+		],
+		[chord("Em"), chord("Am"), criterion("strum"), criterion("in-time")],
+	];
+}
+
+/** 0 in the bedroom, 1 in the living room, 2 with both behind. */
+export function level(state: Progress): 0 | 1 | 2 {
+	const [bedroom, livingRoom] = needs(state);
+	if (!bedroom.every((need) => need.done)) return 0;
+	return livingRoom.every((need) => need.done) ? 2 : 1;
+}

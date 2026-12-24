@@ -1,6 +1,6 @@
-import { attackWatch, farSofter, loudness, noiseFloor } from "@/shared/audio/level";
-import { slidingWindow } from "@/shared/audio/mic";
-import { pitchReader, type Reading, WINDOW } from "@/shared/audio/pitch";
+import { attackWatch, farSofter, loudness, noiseFloor } from "./level";
+import { slidingWindow } from "./mic";
+import { pitchReader, type Reading, WINDOW } from "./pitch";
 
 export type Pluck = {
 	cents: number;

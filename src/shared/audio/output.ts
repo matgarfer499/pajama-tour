@@ -31,7 +31,10 @@ export const audioState = () => context?.state ?? "none";
 
 const strings = new Map<number, { buffer: AudioBuffer; rate: number }>();
 
-export function pluck(midi: number, { delay = 0, volume = 0.5 } = {}): void {
+/** `at` is a moment of the audio clock; without it, now. */
+type How = { at?: number; delay?: number; volume?: number };
+
+export function pluck(midi: number, { at, delay = 0, volume = 0.5 }: How = {}): void {
 	const ctx = audio();
 	let string = strings.get(midi);
 	if (!string) {
@@ -46,14 +49,15 @@ export function pluck(midi: number, { delay = 0, volume = 0.5 } = {}): void {
 		playbackRate: string.rate,
 	});
 	source.connect(new GainNode(ctx, { gain: volume })).connect(ctx.destination);
-	source.start(ctx.currentTime + delay);
+	source.start((at ?? ctx.currentTime) + delay);
 }
 
-/** Thumb down through the chord, thickest string first. */
-export const strum = (chord: Chord) =>
-	notesOf(chord).forEach((midi, i) => {
-		pluck(midi, { delay: i * 0.018, volume: 0.25 });
+/** Thumb down through the strings, thickest first. */
+export const strumNotes = (notes: readonly number[], { volume = 0.25, ...how }: How = {}) =>
+	notes.forEach((midi, i) => {
+		pluck(midi, { ...how, delay: i * 0.018, volume });
 	});
+export const strum = (chord: Chord, how?: How) => strumNotes(notesOf(chord), how);
 
 /** One click of the metronome, at an exact moment of the audio clock. */
 export function click(at: number, accent = false): void {

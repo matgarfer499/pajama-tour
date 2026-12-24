@@ -36,7 +36,7 @@ test("the four tabs open, and say which one is open", async ({ page }) => {
 		["Gira", "Tu gira"],
 		["Canciones", "Tus canciones"],
 		["Afinador", "Afina tu guitarra"],
-		["Hoy", "Hoy, a afinar"],
+		["Hoy", "Hoy conoces tu guitarra"],
 	] as const) {
 		await tabs.getByRole("link", { name }).click();
 		await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);

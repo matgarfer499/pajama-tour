@@ -1,4 +1,3 @@
-import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { tv } from "tailwind-variants";
 import { hertz } from "@/music/chords";
@@ -44,8 +43,7 @@ const tuner = tv({
 /** Two looks at the string per 4096 samples: some 23 a second. */
 const BLOCKS_PER_LOOK = 2;
 
-export function Tuner() {
-	const navigate = useNavigate();
+export function Tuner({ onDone }: { onDone: () => void }) {
 	const [mode, setMode] = useState<Mode>("auto");
 	const [state, setState] = useState<Tuning>(() => startTuning(performance.now()));
 	// iOS may ask for the mic on every launch, so the question comes on a tap, never by itself.
@@ -156,7 +154,7 @@ export function Tuner() {
 					]}
 				/>
 				{finished ? (
-					<Button onClick={() => void navigate({ to: "/" })}>Listo</Button>
+					<Button onClick={onDone}>Listo</Button>
 				) : mode === "ear" ? (
 					<div className="grid grid-cols-[1fr_1.6fr] gap-2.5">
 						<Button look="second" onClick={() => pluck(NOTE[state.string], { volume: 0.8 })}>

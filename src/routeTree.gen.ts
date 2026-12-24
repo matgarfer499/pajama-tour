@@ -11,7 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TabsRouteImport } from './routes/_tabs'
 import { Route as AjustesRouteImport } from './routes/ajustes'
+import { Route as DescansoRouteImport } from './routes/descanso'
 import { Route as LaboratorioRouteImport } from './routes/laboratorio'
+import { Route as SesionRouteImport } from './routes/sesion'
 import { Route as TabsIndexRouteImport } from './routes/_tabs/index'
 import { Route as TabsAfinadorRouteImport } from './routes/_tabs/afinador'
 import { Route as TabsCancionesRouteImport } from './routes/_tabs/canciones'
@@ -26,9 +28,19 @@ const AjustesRoute = AjustesRouteImport.update({
   path: '/ajustes',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DescansoRoute = DescansoRouteImport.update({
+  id: '/descanso',
+  path: '/descanso',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LaboratorioRoute = LaboratorioRouteImport.update({
   id: '/laboratorio',
   path: '/laboratorio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SesionRoute = SesionRouteImport.update({
+  id: '/sesion',
+  path: '/sesion',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TabsIndexRoute = TabsIndexRouteImport.update({
@@ -55,14 +67,18 @@ const TabsGiraRoute = TabsGiraRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof TabsIndexRoute
   '/ajustes': typeof AjustesRoute
+  '/descanso': typeof DescansoRoute
   '/laboratorio': typeof LaboratorioRoute
+  '/sesion': typeof SesionRoute
   '/afinador': typeof TabsAfinadorRoute
   '/canciones': typeof TabsCancionesRoute
   '/gira': typeof TabsGiraRoute
 }
 export interface FileRoutesByTo {
   '/ajustes': typeof AjustesRoute
+  '/descanso': typeof DescansoRoute
   '/laboratorio': typeof LaboratorioRoute
+  '/sesion': typeof SesionRoute
   '/afinador': typeof TabsAfinadorRoute
   '/canciones': typeof TabsCancionesRoute
   '/gira': typeof TabsGiraRoute
@@ -72,7 +88,9 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_tabs': typeof TabsRouteWithChildren
   '/ajustes': typeof AjustesRoute
+  '/descanso': typeof DescansoRoute
   '/laboratorio': typeof LaboratorioRoute
+  '/sesion': typeof SesionRoute
   '/_tabs/afinador': typeof TabsAfinadorRoute
   '/_tabs/canciones': typeof TabsCancionesRoute
   '/_tabs/gira': typeof TabsGiraRoute
@@ -81,14 +99,31 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/ajustes' | '/laboratorio' | '/afinador' | '/canciones' | '/gira'
+    | '/'
+    | '/ajustes'
+    | '/descanso'
+    | '/laboratorio'
+    | '/sesion'
+    | '/afinador'
+    | '/canciones'
+    | '/gira'
   fileRoutesByTo: FileRoutesByTo
-  to: '/ajustes' | '/laboratorio' | '/afinador' | '/canciones' | '/gira' | '/'
+  to:
+    | '/ajustes'
+    | '/descanso'
+    | '/laboratorio'
+    | '/sesion'
+    | '/afinador'
+    | '/canciones'
+    | '/gira'
+    | '/'
   id:
     | '__root__'
     | '/_tabs'
     | '/ajustes'
+    | '/descanso'
     | '/laboratorio'
+    | '/sesion'
     | '/_tabs/afinador'
     | '/_tabs/canciones'
     | '/_tabs/gira'
@@ -98,7 +133,9 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   TabsRoute: typeof TabsRouteWithChildren
   AjustesRoute: typeof AjustesRoute
+  DescansoRoute: typeof DescansoRoute
   LaboratorioRoute: typeof LaboratorioRoute
+  SesionRoute: typeof SesionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -117,11 +154,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AjustesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/descanso': {
+      id: '/descanso'
+      path: '/descanso'
+      fullPath: '/descanso'
+      preLoaderRoute: typeof DescansoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/laboratorio': {
       id: '/laboratorio'
       path: '/laboratorio'
       fullPath: '/laboratorio'
       preLoaderRoute: typeof LaboratorioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sesion': {
+      id: '/sesion'
+      path: '/sesion'
+      fullPath: '/sesion'
+      preLoaderRoute: typeof SesionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_tabs/': {
@@ -174,7 +225,9 @@ const TabsRouteWithChildren = TabsRoute._addFileChildren(TabsRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   TabsRoute: TabsRouteWithChildren,
   AjustesRoute: AjustesRoute,
+  DescansoRoute: DescansoRoute,
   LaboratorioRoute: LaboratorioRoute,
+  SesionRoute: SesionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

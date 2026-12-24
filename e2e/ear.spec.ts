@@ -51,6 +51,43 @@ test("@tuned the mic is let go on leaving, and all six can be tuned by ear", asy
 	expect(events[0]?.[1]).toContain('"by":"ear"');
 });
 
+test("@minute the trainer counts by ear and asks before saving", async ({ page }) => {
+	test.setTimeout(100_000);
+	await page.addInitScript(() => {
+		for (const chord of ["Em", "Am"]) {
+			const id = chord.toLowerCase();
+			const body = { type: "chord_clean", day: "2026-01-05", chord, strings: [1, 2, 3, 4] };
+			const kept = { kind: "event", id, at: "2026-01-05T10:00:00.000Z", body };
+			localStorage.setItem(`pajama.record:event/${id}`, JSON.stringify(kept));
+		}
+	});
+	await page.goto("/sesion?solo=changes");
+	await page.getByRole("button", { name: "Un minuto" }).click();
+	await expect(page.getByText(/Te escucho: \d+\. Quedan/)).toBeVisible({ timeout: 15_000 });
+	await expect(page.getByRole("heading", { name: "¿Cuántos te han salido?" })).toBeVisible({
+		timeout: 70_000,
+	});
+	// 40 strums, one a second from the start: the first five or six fall in the count-in.
+	const heard = Number(/unos (\d+)/.exec(await page.getByText(/He oído unos/).innerText())?.[1]);
+	expect(heard).toBeGreaterThanOrEqual(30);
+	expect(heard).toBeLessThanOrEqual(39);
+	await page.getByRole("button", { name: "Guardar" }).click();
+	const saved = await page.evaluate(() =>
+		Object.values(localStorage).filter((value) => value.includes('"type":"changes"')),
+	);
+	expect(saved).toHaveLength(1);
+	expect(saved[0]).toContain('"by":"mic"');
+});
+
+test("@tuned the mic hears an open string and moves on", async ({ page }) => {
+	await page.goto("/sesion?solo=open-strings");
+	await page.getByRole("button", { name: "Que escuche el micro" }).click();
+	await expect(page.getByRole("heading", { name: "Toca solo la 5ª cuerda" })).toBeVisible();
+	// Only the 6th sounds: the 5th is not taken for it.
+	await page.waitForTimeout(5000);
+	await expect(page.getByRole("heading", { name: "Toca solo la 5ª cuerda" })).toBeVisible();
+});
+
 test("@changes the test page counts twenty changes", async ({ page }) => {
 	test.setTimeout(60_000);
 	await page.goto("/laboratorio");

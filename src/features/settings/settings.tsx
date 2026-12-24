@@ -1,9 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { NAMES, setSetting, useNames } from "@/shared/data/learner";
 import { type Summary, useSummary } from "@/shared/data/store";
 import { type SyncState, sync, token, useSyncState } from "@/shared/data/sync";
 import { Button, button } from "@/shared/ui/button";
+import { Choice } from "@/shared/ui/choice";
 import { Screen } from "@/shared/ui/screen";
+import { plural } from "@/shared/words";
 
 const STATUS: Record<SyncState, string> = {
 	idle: "Todavía no he sincronizado.",
@@ -14,8 +17,6 @@ const STATUS: Record<SyncState, string> = {
 	refused: "La clave no es correcta. Lo tuyo sigue guardado aquí.",
 	broken: "El servidor no responde bien. Lo tuyo sigue guardado aquí.",
 };
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 function details({ waiting, refused, full }: Summary): string[] {
 	return [
@@ -29,6 +30,7 @@ export function Settings() {
 	const [text, setText] = useState(token.get);
 	const status = useSyncState();
 	const summary = useSummary();
+	const names = useNames();
 	return (
 		<div className="flex h-dvh flex-col">
 			<Screen title="Ajustes" back scroll>
@@ -66,6 +68,18 @@ export function Settings() {
 							))}
 						</div>
 					</form>
+					<div className="grid gap-3">
+						<h2 className="text-xl">Nombre de los acordes</h2>
+						<Choice
+							label="Nombre de los acordes"
+							value={names}
+							onChange={(value) => setSetting(NAMES, value)}
+							options={[
+								{ value: "letters", name: "C, D, E" },
+								{ value: "syllables", name: "Do, Re, Mi" },
+							]}
+						/>
+					</div>
 					<div className="grid gap-3">
 						<h2 className="text-xl">Prueba de audio</h2>
 						<p className="text-lilac">

@@ -28,8 +28,10 @@ const play = tv({
 	},
 });
 
-const clock = (seconds: number) =>
-	`${Math.floor(seconds / 60)}:${String(Math.ceil(seconds % 60)).padStart(2, "0")}`;
+export function clock(left: number): string {
+	const seconds = Math.ceil(left);
+	return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
 
 type Props = {
 	title: string;
@@ -41,7 +43,7 @@ type Props = {
 	/** What the app plays along with the clicks. */
 	backing?: "strum" | "none";
 	bpm?: number;
-	/** The tempo is part of the exercise. */
+	/** The tempo and the time are the exercise: played in one go. */
 	fixed?: boolean;
 	seconds: number;
 	/** The time is over, or the learner says it is enough. */
@@ -73,7 +75,8 @@ export function Play({
 
 	const stop = (beats: number) => {
 		setOn(false);
-		setPlayed((sum) => sum + (Math.max(0, beats - BEATS) * 60) / bpm);
+		const more = (Math.max(0, beats - BEATS) * 60) / bpm;
+		setPlayed((sum) => (fixed && more < seconds ? 0 : sum + more));
 	};
 	const beat = usePulse({
 		on,
@@ -96,7 +99,8 @@ export function Play({
 	// The next one shows up two beats before it is due: the hand has to get there.
 	const next = chordAt(on && !counting ? bar + 1 : 0);
 	const { chord: chordStyle, name: nameStyle, next: nextStyle, tempo } = play();
-	const over = left === 0;
+	// Less than a bar is not worth another go.
+	const over = left < (BEATS * 60) / bpm;
 	return (
 		<StepScreen
 			title={title}

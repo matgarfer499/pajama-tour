@@ -8,18 +8,28 @@ import { record } from "./store";
 const KEY = "pajama.session";
 type Session = Extract<Event, { type: "session" }>;
 
+/** What did not fit in localStorage. */
+let unsaved: Session | undefined;
+
 export function keepDraft(session: Session): void {
 	try {
 		localStorage.setItem(KEY, JSON.stringify(session));
+		unsaved = undefined;
 	} catch {
-		// No room: only the safety net is lost, not the session.
+		unsaved = session;
 	}
 }
 
 export function closeDraft(): void {
 	const text = localStorage.getItem(KEY);
-	if (text === null) return;
 	localStorage.removeItem(KEY);
+	if (unsaved) {
+		// Newer than whatever is in localStorage.
+		record(unsaved);
+		unsaved = undefined;
+		return;
+	}
+	if (text === null) return;
 	try {
 		record(JSON.parse(text) as Session);
 	} catch {

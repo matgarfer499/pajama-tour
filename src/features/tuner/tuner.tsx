@@ -5,6 +5,7 @@ import { noiseFloor } from "@/shared/audio/level";
 import { micAllowed, slidingWindow, useMic } from "@/shared/audio/mic";
 import { audio, pluck } from "@/shared/audio/output";
 import { pitchReader, WINDOW } from "@/shared/audio/pitch";
+import { useNamer } from "@/shared/data/learner";
 import { record } from "@/shared/data/store";
 import { localDay } from "@/shared/local-day";
 import { Button } from "@/shared/ui/button";
@@ -44,6 +45,7 @@ const tuner = tv({
 const BLOCKS_PER_LOOK = 2;
 
 export function Tuner({ onDone }: { onDone: () => void }) {
+	const name = useNamer();
 	const [mode, setMode] = useState<Mode>("auto");
 	const [state, setState] = useState<Tuning>(() => startTuning(performance.now()));
 	// iOS may ask for the mic on every launch, so the question comes on a tap, never by itself.
@@ -119,7 +121,14 @@ export function Tuner({ onDone }: { onDone: () => void }) {
 	};
 
 	const what = advice(state);
-	const { title, note } = words({ mode, mic, what, string: state.string, finished });
+	const { title, note } = words({
+		mode,
+		mic,
+		what,
+		string: state.string,
+		name: name(LETTER[state.string]),
+		finished,
+	});
 	const heard = mic === "listening" && state.cents !== null;
 	const { root, pegs, panel, say, title: titleStyle, note: noteStyle } = tuner();
 	return (
@@ -176,7 +185,7 @@ export function Tuner({ onDone }: { onDone: () => void }) {
 						<Icon name="mic" />
 						{mic === "denied" || mic === "missing"
 							? "Probar otra vez"
-							: `Escuchar la ${LETTER[state.string]}`}
+							: `Escuchar la ${name(LETTER[state.string])}`}
 					</Button>
 				)}
 			</section>

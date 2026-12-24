@@ -1,16 +1,7 @@
 /** Carries the records to the server and brings what the other device wrote. */
 import { useEffect, useSyncExternalStore } from "react";
 import { MAX_BATCH_BYTES, type PullAnswer, type PushAnswer } from "@/contract/records";
-import {
-	type Kept,
-	load,
-	receive,
-	retryRefused,
-	settle,
-	subscribe,
-	takeFromTab,
-	waiting,
-} from "./store";
+import { type Kept, receive, retryRefused, settle, subscribe, takeFromTab, waiting } from "./store";
 
 const TOKEN = "pajama.token";
 const REV = "pajama.rev";
@@ -138,7 +129,6 @@ export function sync(): Promise<void> {
 /** Syncs on opening, on coming back, on reconnecting and shortly after each change. */
 export function useSync(): void {
 	useEffect(() => {
-		load();
 		retryRefused();
 		void sync();
 		let timer: ReturnType<typeof setTimeout> | undefined;

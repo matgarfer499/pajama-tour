@@ -1,6 +1,6 @@
 /** Everything the app knows of the learner, worked out from what they did. Nothing here is stored. */
 import type { Event } from "../contract/records.ts";
-import { CHORDS, type Chord } from "../music/chords.ts";
+import { CHORDS, type Chord, stringsOf } from "../music/chords.ts";
 
 /** What a level asks for, besides tuning and chords. The number is its level. */
 export const CRITERIA = {
@@ -21,7 +21,7 @@ export type Need = { name: "tune" | Criterion | `chord-${Chord}`; done: boolean 
 export type Progress = {
 	/** Days with practice, in order. */
 	days: string[];
-	/** Chords already taught, in the order they came. */
+	/** Chords that rang, all but one string at least, in the order they came. */
 	known: Chord[];
 	tuned: boolean;
 	passed: ReadonlySet<Criterion>;
@@ -43,7 +43,12 @@ export function progress(events: readonly Event[]): Progress {
 		// Tuning alone is not a day of practice.
 		if (event.type !== "tuned") days.add(event.day);
 		if (event.type === "tuned" && event.strings.length === 6) tuned = true;
-		if (event.type === "chord_clean" && isChord(event.chord)) known.add(event.chord);
+		if (
+			event.type === "chord_clean" &&
+			isChord(event.chord) &&
+			event.strings.length >= stringsOf(event.chord).length - 1
+		)
+			known.add(event.chord);
 		if (event.type === "level_check" && event.passed && isCriterion(event.criterion))
 			passed.add(event.criterion);
 		if (event.type === "changes") {

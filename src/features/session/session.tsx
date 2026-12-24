@@ -127,10 +127,20 @@ export function Session({ minutes, sore = false, only }: Props) {
 	};
 	const next = () => {
 		setOpen(undefined);
-		if (at + 1 === steps.length) return end(done.current.length ? undefined : "left");
+		// A chord that was skipped, or did not ring yet, is not asked for later.
+		const can = ({ id }: Step) => {
+			const asked = chordsOf(id);
+			return (
+				asked === "all" ||
+				id.startsWith("chord-") ||
+				asked.every((chord) => progress.known.includes(chord))
+			);
+		};
+		const to = steps.findIndex((each, i) => i > at && can(each));
+		if (to < 0) return end(done.current.length ? undefined : "left");
 		// Until it ends well, it is one that was left.
 		keep("left");
-		setAt(at + 1);
+		setAt(to);
 	};
 	const finish = () => {
 		if (step) done.current = [...done.current, step.id];

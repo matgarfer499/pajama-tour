@@ -185,6 +185,10 @@ test("a single step from the tour brings the chords it needs first", async ({ pa
 	await page.goto("/sesion?solo=in-time");
 	await expect(page.getByRole("img", { name: "Paso 1 de 2" })).toBeVisible();
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText("El acorde Am");
+	// Skipping it does not lead to an exercise that needs it.
+	await page.getByRole("button", { name: "Salir de la sesión" }).click();
+	await page.getByRole("button", { name: "Saltar este paso" }).click();
+	await expect(page.getByRole("link", { name: "Hoy" })).toBeVisible();
 	await page.goto("/sesion?solo=nonsense&minutos=999");
 	await expect(page.getByRole("img", { name: "Paso 1 de 4" })).toBeVisible();
 });
@@ -243,6 +247,10 @@ test("chords can be called Do, Re, Mi", async ({ page }) => {
 	await page.getByRole("button", { name: "Do, Re, Mi" }).click();
 	await page.goto("/sesion?solo=chord-Am");
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText("El acorde Lam");
+	await page.goto("/afinador");
+	await expect(page.getByRole("button", { name: "6ª cuerda, Mi" })).toBeVisible();
+	await expect(page.getByRole("button", { name: "Escuchar la Mi" })).toBeVisible();
+	await shot(page, "afinador-do-re-mi");
 });
 
 for (const [width, height] of [

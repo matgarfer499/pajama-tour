@@ -140,6 +140,13 @@ describe("what is derived", () => {
 		expect(level(progress(DOABLE.filter((_, i) => i !== 7)))).toBe(1);
 		expect(level(progress(DOABLE))).toBe(2);
 	});
+	it("a chord is known with one string still buzzing, not with two", () => {
+		const with4 = { ...chord("Em"), strings: [1, 2, 3, 4] } as Event;
+		expect(progress([with4]).known).toEqual([]);
+		expect(progress([with4, { ...with4, strings: [1, 2, 3, 4, 5] } as Event]).known).toEqual([
+			"Em",
+		]);
+	});
 	it("a chord this version does not know is ignored, not a crash", () => {
 		expect(progress([{ ...chord("Em"), chord: "F#m7b5" } as Event]).known).toEqual([]);
 	});

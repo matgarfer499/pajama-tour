@@ -56,7 +56,7 @@ test("@minute the trainer counts by ear and asks before saving", async ({ page }
 	await page.addInitScript(() => {
 		for (const chord of ["Em", "Am"]) {
 			const id = chord.toLowerCase();
-			const body = { type: "chord_clean", day: "2026-01-05", chord, strings: [1, 2, 3, 4] };
+			const body = { type: "chord_clean", day: "2026-01-05", chord, strings: [1, 2, 3, 4, 5] };
 			const kept = { kind: "event", id, at: "2026-01-05T10:00:00.000Z", body };
 			localStorage.setItem(`pajama.record:event/${id}`, JSON.stringify(kept));
 		}

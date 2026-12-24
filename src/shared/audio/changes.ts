@@ -4,7 +4,7 @@
  * what /laboratorio is there to find out (docs/plan.md, Phase 1).
  */
 import { type Chord, hertz, notesOf } from "@/music/chords";
-import { loudness } from "./pitch";
+import { attackWatch } from "./level";
 
 const LOW = 40;
 const HIGH = 88;
@@ -58,16 +58,15 @@ function template(chord: Chord): number[] {
 
 export type Heard = { chord: Chord; margin: number; changed: boolean };
 
-const FALL = 0.94;
 /** Listening starts once the strum has gone through all the strings. */
-const AFTER = 0.09;
-const LISTEN = 0.17;
+const AFTER = 0.2;
+const LISTEN = 0.2;
 
 export function changeCounter(pair: readonly [Chord, Chord], sampleRate: number) {
 	const [first, second] = [template(pair[0]), template(pair[1])];
 	const wanted = Math.round((AFTER + LISTEN) * sampleRate);
 	const kept = Math.round(LISTEN * sampleRate);
-	let level = 0;
+	const struck = attackWatch();
 	let since: Float32Array[] | null = null;
 	let last: Chord | null = null;
 	let changes = 0;
@@ -78,9 +77,7 @@ export function changeCounter(pair: readonly [Chord, Chord], sampleRate: number)
 		},
 		/** Takes the sound in blocks, in order. Answers once per strum it understood. */
 		hear(block: Float32Array): Heard | null {
-			const now = loudness(block);
-			const strum = now > 0.006 && now > level * 1.6;
-			level = Math.max(now, level * FALL);
+			const strum = struck(block);
 			if (!since) {
 				if (strum) since = [block.slice()];
 				return null;

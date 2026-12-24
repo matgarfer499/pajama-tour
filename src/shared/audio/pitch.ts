@@ -1,23 +1,18 @@
 import { PitchDetector } from "pitchy";
 import { centsBetween } from "@/music/chords";
+import { loudness, SILENCE } from "./level";
 
 /** Low E is 82.4 Hz: this holds seven turns of it at 48 kHz. */
 export const WINDOW = 4096;
 
 export type Reading = { hz: number; cents: number; clarity: number };
 
-/** How loud a block is, from 0 to 1. */
-export function loudness(samples: Float32Array): number {
-	let sum = 0;
-	for (const sample of samples) sum += sample * sample;
-	return Math.sqrt(sum / samples.length);
-}
-
-/** Reads one string at a time, against the note that string should give. */
+/** Reads one string at a time, against the note that string should give. `floor` is the room's own noise. */
 export function pitchReader(sampleRate: number) {
 	const detector = PitchDetector.forFloat32Array(WINDOW);
-	return (samples: Float32Array, target: number): Reading | null => {
-		if (loudness(samples) < 0.002) return null;
+	return (samples: Float32Array, target: number, floor = SILENCE): Reading | null => {
+		// A steady hum has a pitch too: only what stands out from the room is a string.
+		if (loudness(samples) < floor * 2) return null;
 		const [found, clarity] = detector.findPitch(samples, sampleRate);
 		if (clarity < 0.85 || found < 50 || found > 1100) return null;
 		// A soft string can read as its own 2nd or 3rd harmonic. It cannot really be there: it would

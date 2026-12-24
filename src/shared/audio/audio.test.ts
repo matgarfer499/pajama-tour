@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type Chord, hertz, notesOf, OPEN } from "@/music/chords";
 import { changeCounter } from "./changes";
+import { noiseFloor } from "./level";
 import { pitchReader, WINDOW } from "./pitch";
 import { render } from "./string";
 
@@ -50,21 +51,66 @@ describe("the tuner's ear", () => {
 	});
 });
 
+/** What the reader says of a sound that comes in blocks, as from the mic: one answer per 2048 samples. */
+function listenTo(sound: Float32Array, target: number, rate = 48000) {
+	const read = pitchReader(rate);
+	const floor = noiseFloor(rate);
+	const heard: (number | null)[] = [];
+	for (let at = 0; at + 1024 <= sound.length; at += 1024) {
+		const quiet = floor(sound.subarray(at, at + 1024));
+		if (at % 2048 || at < WINDOW) continue;
+		heard.push(read(sound.slice(at + 1024 - WINDOW, at + 1024), target, quiet)?.cents ?? null);
+	}
+	return heard;
+}
+
+describe("a far or soft guitar", () => {
+	for (const [softer, share] of [
+		[30, 0.9],
+		[100, 0.6],
+	] as const) {
+		it(`every string is read most of the time ${softer} times softer than a close one`, () => {
+			for (const note of OPEN) {
+				const random = seeded(note);
+				const sound = render(hertz(note), 48000, 2.2, random).map(
+					(sample) => sample / softer + (random() - 0.5) * 0.0002,
+				);
+				const heard = listenTo(sound, hertz(note));
+				const good = heard.filter((cents) => cents !== null && Math.abs(cents) < 6);
+				expect(good.length / heard.length, `note ${note}`).toBeGreaterThan(share);
+			}
+		});
+	}
+
+	it("a steady hum stops being taken for a string", () => {
+		const hum = Float32Array.from(
+			{ length: 48000 * 15 },
+			(_, i) => 0.002 * Math.sin((2 * Math.PI * 100 * i) / 48000),
+		);
+		expect(
+			listenTo(hum, hertz(45))
+				.slice(-40)
+				.every((cents) => cents === null),
+		).toBe(true);
+	});
+});
+
 describe("counting changes", () => {
 	const rate = 48000;
 	/** A take: one strum per chord named, evenly spaced, with the strings ringing on and room noise. */
-	function take(chords: Chord[], gap: number) {
+	function take(chords: Chord[], gap: number, { level = 0.15, stagger = 0.012, soft = 1 } = {}) {
 		const random = seeded(7);
 		const sound = Float32Array.from(
 			{ length: Math.floor(rate * (chords.length * gap + 1)) },
-			() => (random() - 0.5) * 0.002,
+			() => (random() - 0.5) * 0.002 * Math.min(1, level / 0.03),
 		);
 		chords.forEach((chord, turn) => {
 			notesOf(chord).forEach((note, i) => {
-				const from = Math.floor(rate * (0.3 + turn * gap + i * 0.012));
+				const from = Math.floor(rate * (0.3 + turn * gap + i * stagger));
 				const string = render(hertz(note), rate, Math.min(2, gap * 1.15), random);
 				for (let k = 0; k < string.length && from + k < sound.length; k++) {
-					sound[from + k] = (sound[from + k] ?? 0) + (string[k] ?? 0) * 0.15;
+					sound[from + k] =
+						(sound[from + k] ?? 0) + (string[k] ?? 0) * level * (turn % 3 === 1 ? soft : 1);
 				}
 			});
 		});
@@ -86,6 +132,17 @@ describe("counting changes", () => {
 			for (const gap of [2, 1]) {
 				const changes = count(pair, take(chords, gap));
 				expect(changes, `${60 / gap} a minute`).toBeGreaterThanOrEqual(18);
+				expect(changes).toBeLessThanOrEqual(22);
+			}
+		});
+		it(`counts ${pair.join("–")} with a slow thumb, far away and one strum in three soft`, () => {
+			const chords = Array.from({ length: 21 }, (_, i) => pair[i % 2] as Chord);
+			for (const how of [
+				{ level: 0.03, stagger: 0.05, soft: 0.4 },
+				{ level: 0.01, stagger: 0.03, soft: 0.4 },
+			]) {
+				const changes = count(pair, take(chords, 1, how));
+				expect(changes, JSON.stringify(how)).toBeGreaterThanOrEqual(18);
 				expect(changes).toBeLessThanOrEqual(22);
 			}
 		});

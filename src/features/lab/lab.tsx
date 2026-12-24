@@ -87,7 +87,9 @@ function StringsTrial() {
 	const seen = (all[key] ?? []) as number[];
 	const mic = useTool(on, pluckWatch, (watch, block) => {
 		const pluck = watch(block, hertz(NOTE[string]));
-		if (pluck) add(key, Number.isNaN(pluck.cents) ? "nada" : pluck.cents);
+		if (!pluck) return;
+		add(key, Number.isNaN(pluck.cents) ? "nada" : pluck.cents);
+		add(`nivel-${string}`, { cuerda: pluck.peak, sala: pluck.floor });
 	});
 	return (
 		<Trial
@@ -105,7 +107,13 @@ function StringsTrial() {
 			</p>
 			<p className="min-h-6 text-lilac">{MIC_WORDS[mic] ?? seen.join(" · ")}</p>
 			<div className="grid grid-cols-2 gap-2.5">
-				<Button look="second" onClick={() => clear(key)}>
+				<Button
+					look="second"
+					onClick={() => {
+						clear(key);
+						clear(`nivel-${string}`);
+					}}
+				>
 					Repetir
 				</Button>
 				<Button

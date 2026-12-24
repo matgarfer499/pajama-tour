@@ -2,6 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { tv } from "tailwind-variants";
 import { hertz } from "@/music/chords";
+import { noiseFloor } from "@/shared/audio/level";
 import { micAllowed, slidingWindow, useMic } from "@/shared/audio/mic";
 import { audio, pluck } from "@/shared/audio/output";
 import { pitchReader, WINDOW } from "@/shared/audio/pitch";
@@ -56,6 +57,7 @@ export function Tuner() {
 		rate: number;
 		push: ReturnType<typeof slidingWindow>;
 		read: ReturnType<typeof pitchReader>;
+		floor: ReturnType<typeof noiseFloor>;
 	}>(undefined);
 	const blocks = useRef(0);
 	const mic = useMic(listening, (block, { sampleRate }) => {
@@ -64,12 +66,14 @@ export function Tuner() {
 				rate: sampleRate,
 				push: slidingWindow(WINDOW),
 				read: pitchReader(sampleRate),
+				floor: noiseFloor(sampleRate),
 			};
-		const { push, read } = ear.current;
+		const { push, read, floor } = ear.current;
 		const window = push(block);
+		const quiet = floor(block);
 		if (!window || ++blocks.current % BLOCKS_PER_LOOK) return;
 		const now = performance.now();
-		setState((s) => listen(s, read(window, hertz(NOTE[s.string])), now));
+		setState((s) => listen(s, read(window, hertz(NOTE[s.string]), quiet), now));
 	});
 	useWakeLock(!finished && (listening || mode === "ear"));
 

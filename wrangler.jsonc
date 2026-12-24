@@ -15,7 +15,7 @@
 		{
 			"binding": "DB",
 			"database_name": "pajama-tour",
-			"database_id": "00000000-0000-0000-0000-000000000000",
+			"database_id": "4e4e984b-9e41-43a5-bd32-568cb369ac66",
 			"migrations_dir": "migrations"
 		}
 	],

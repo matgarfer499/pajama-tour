@@ -67,6 +67,22 @@ const DRAWINGS = {
 		</>
 	),
 	back: <path d="M15,5l-7,7 7,7" />,
+	close: <path d="M6,6l12,12M18,6L6,18" />,
+	plus: <path d="M12,5v14M5,12h14" />,
+	minus: <path d="M5,12h14" />,
+	metronome: (
+		<>
+			<path {...fill} d="M8.5,3h7l3.5,18h-14z" />
+			<path d="M12,17L18,6M7,17h10" />
+		</>
+	),
+	/** A fingertip marked by the strings. */
+	fingertip: (
+		<>
+			<path {...fill} d="M8,22V9a4,4 0 0 1 8,0V22" />
+			<path d="M7,12l10,-3.5M7.5,16.5l9.5,-3.5M10.5,7.5q1.5,-1.2 3,0" />
+		</>
+	),
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof DRAWINGS;

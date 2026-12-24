@@ -33,19 +33,21 @@ const lowE = (cents: number) =>
 export const slackE = () => lowE(-30);
 export const tunedE = () => lowE(0);
 
-/** A, D, A… 21 strums, 20 changes, one a second after two seconds of silence. */
-export const changes = () =>
+/** The two chords in turn, one strum a second, after `quiet` seconds. */
+const inTurn = (pair: [Chord, Chord], strums: number, quiet: number) =>
 	mix(
-		25,
-		Array.from({ length: 21 }, (_, turn) => (turn % 2 ? "D" : "A") as Chord).flatMap(
-			(chord, turn) =>
-				notesOf(chord).map((midi, i) => ({
-					at: 2 + turn + i * 0.012,
-					hz: hertz(midi),
-					seconds: 1.05,
-				})),
+		quiet + strums + 2,
+		Array.from({ length: strums }, (_, turn) => pair[turn % 2] as Chord).flatMap((chord, turn) =>
+			notesOf(chord).map((midi, i) => ({
+				at: quiet + turn + i * 0.012,
+				hz: hertz(midi),
+				seconds: 1.05,
+			})),
 		),
 	);
+/** 21 strums: 20 changes. */
+export const changes = () => inTurn(["A", "D"], 21, 2);
+export const minute = () => inTurn(["Em", "Am"], 40, 1);
 
 let folder: string | undefined;
 export function guitar(name: string, sound: () => Float32Array): string {

@@ -52,13 +52,51 @@ export type Song = z.infer<typeof Song>;
 /** Settings that follow the learner across devices. */
 export const Setting = z.strictObject({ value: z.union([z.string().max(200), z.boolean()]) });
 
+/** The learner's own day, in every event: the server's is another one. */
+const day = z.iso.date();
+const ChordName = z.string().min(1).max(20);
+const count = z.int().min(0).max(1000);
+const seconds = z.int().min(0).max(86_400);
+
+/** What happened. Days, records, known chords and levels are derived from here (src/progress). */
 export const Event = z.discriminatedUnion("type", [
 	z.strictObject({
 		type: z.literal("tuned"),
-		/** The learner's own day: the server's is another one. */
-		day: z.iso.date(),
+		day,
 		strings: z.array(z.int().min(1).max(6)).max(6),
 		by: z.enum(["mic", "ear"]),
+	}),
+	/** One minute of changes between two chords. */
+	z.strictObject({
+		type: z.literal("changes"),
+		day,
+		pair: z.tuple([ChordName, ChordName]),
+		count,
+		by: z.enum(["mic", "self"]),
+	}),
+	/** A chord checked string by string: those that rang. */
+	z.strictObject({
+		type: z.literal("chord_clean"),
+		day,
+		chord: ChordName,
+		strings: z.array(z.int().min(1).max(6)).max(6),
+	}),
+	z.strictObject({
+		type: z.literal("level_check"),
+		day,
+		level: z.int().min(0).max(9),
+		criterion: z.string().regex(/^[a-z0-9-]{1,40}$/),
+		passed: z.boolean(),
+	}),
+	z.strictObject({
+		type: z.literal("session"),
+		day,
+		planned_s: seconds,
+		practised_s: seconds,
+		/** The steps finished, by their id in src/progress/session.ts. */
+		steps: z.array(z.string().regex(/^[a-zA-Z0-9-]{1,40}$/)).max(30),
+		/** Absent when it was finished. */
+		stopped: z.enum(["left", "pain"]).optional(),
 	}),
 ]);
 export type Event = z.infer<typeof Event>;

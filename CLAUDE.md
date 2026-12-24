@@ -35,6 +35,8 @@ Stop and explain before merging a change to any of these:
 - **The app opens links only.** It never fetches, scrapes or proxies a chord site.
 - **Local first.** The device's copy is what the screens read; `src/shared/data/sync.ts` sends it later.
   A change the server refuses stays on the device and is shown in Ajustes.
+- **Never a chord out of turn.** A session asks only for chords known or taught earlier in it, and presses
+  strings for 15 minutes at most (`src/progress/progress.test.ts`).
 - **One `AudioContext`**, in `src/shared/audio/output.ts`. The mic closes when its screen goes, and
   while the app plays a reference sound.
 
@@ -43,8 +45,11 @@ Stop and explain before merging a change to any of these:
 - `src/routes/`: TanStack Router file routes, kept thin.
 - `src/features/<name>/`: a feature's components, logic and tests.
 - `src/shared/`: what two or more features use. `src/music/`: notes and chords. `@/` is `src/`.
+- `src/progress/`: pure logic: the session of the day, and what follows from the events (days, records,
+  known chords, levels). Nothing derived is stored.
+- `src/content/`: the words of the lessons. A claim needs its source in `docs/sources.md`.
 - `worker/`: the API, one Worker that also serves the app.
-- `src/contract/`, `src/music/` and `src/shared/audio/` use relative imports with `.ts`, so Node and
+- `src/contract/`, `src/music/`, `src/progress/` and `src/shared/audio/` use relative imports with `.ts`, so Node and
   the Worker can run them.
 - Styles: `tailwind-variants` in object form, one `tv` per component.
 

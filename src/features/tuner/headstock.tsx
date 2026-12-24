@@ -1,5 +1,6 @@
 /** The slotted headstock of a classical guitar. Its six pegs choose the string. */
 import { tv } from "tailwind-variants";
+import { useNamer } from "@/shared/data/learner";
 import { LETTER, type StringNumber } from "./tuning";
 
 const PEGS: { s: StringNumber; x: -1 | 1; y: number }[] = [
@@ -41,6 +42,7 @@ type Props = {
 };
 
 export function Headstock({ current, done, ringing, tight, turn, onPick }: Props) {
+	const name = useNamer();
 	const of = (s: StringNumber) => {
 		const now = s === current;
 		return styles({
@@ -76,7 +78,7 @@ export function Headstock({ current, done, ringing, tight, turn, onPick }: Props
 						role="button"
 						tabIndex={0}
 						aria-pressed={s === current}
-						aria-label={`${s}ª cuerda, ${LETTER[s]}${done.includes(s) ? ", afinada" : ""}`}
+						aria-label={`${s}ª cuerda, ${name(LETTER[s])}${done.includes(s) ? ", afinada" : ""}`}
 						onClick={() => onPick(s)}
 						onKeyDown={(event) => {
 							if (event.key !== "Enter" && event.key !== " ") return;
@@ -99,7 +101,7 @@ export function Headstock({ current, done, ringing, tight, turn, onPick }: Props
 							textAnchor="middle"
 							className="fill-[#3A1D2C] font-display text-[18px] font-extrabold"
 						>
-							{LETTER[s]}
+							{name(LETTER[s])}
 						</text>
 						<text
 							x={x * 146}

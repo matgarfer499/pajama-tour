@@ -3,7 +3,8 @@
 const GUITAR_BODY =
 	"M0,0C-27,0-39,-14-39,-33C-39,-51-26,-53-26,-65C-26,-74-30,-77-30,-85C-30,-96-16,-101 0,-101C16,-101 30,-96 30,-85C30,-77 26,-74 26,-65C26,-53 39,-51 39,-33C39,-14 27,0 0,0Z";
 
-function Guitar() {
+/** Standing up, its lower end at 0,0 and its head at 0,-196. */
+export function Guitar() {
 	return (
 		<>
 			<g strokeLinejoin="round" stroke="none">

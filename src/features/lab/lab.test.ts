@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { hertz } from "@/music/chords";
+import { pluckWatch } from "@/shared/audio/pluck-watch";
 import { render } from "@/shared/audio/string";
-import { pluckWatch } from "./pluck-watch";
 import { wav } from "./wav";
 
 it("sums up a pluck once, a ringing one longer than a muted one", () => {

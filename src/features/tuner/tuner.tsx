@@ -1,4 +1,3 @@
-import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { tv } from "tailwind-variants";
 import { hertz } from "@/music/chords";
@@ -6,6 +5,7 @@ import { noiseFloor } from "@/shared/audio/level";
 import { micAllowed, slidingWindow, useMic } from "@/shared/audio/mic";
 import { audio, pluck } from "@/shared/audio/output";
 import { pitchReader, WINDOW } from "@/shared/audio/pitch";
+import { useNamer } from "@/shared/data/learner";
 import { record } from "@/shared/data/store";
 import { localDay } from "@/shared/local-day";
 import { Button } from "@/shared/ui/button";
@@ -44,8 +44,8 @@ const tuner = tv({
 /** Two looks at the string per 4096 samples: some 23 a second. */
 const BLOCKS_PER_LOOK = 2;
 
-export function Tuner() {
-	const navigate = useNavigate();
+export function Tuner({ onDone }: { onDone: () => void }) {
+	const name = useNamer();
 	const [mode, setMode] = useState<Mode>("auto");
 	const [state, setState] = useState<Tuning>(() => startTuning(performance.now()));
 	// iOS may ask for the mic on every launch, so the question comes on a tap, never by itself.
@@ -121,7 +121,14 @@ export function Tuner() {
 	};
 
 	const what = advice(state);
-	const { title, note } = words({ mode, mic, what, string: state.string, finished });
+	const { title, note } = words({
+		mode,
+		mic,
+		what,
+		string: state.string,
+		name: name(LETTER[state.string]),
+		finished,
+	});
 	const heard = mic === "listening" && state.cents !== null;
 	const { root, pegs, panel, say, title: titleStyle, note: noteStyle } = tuner();
 	return (
@@ -156,7 +163,7 @@ export function Tuner() {
 					]}
 				/>
 				{finished ? (
-					<Button onClick={() => void navigate({ to: "/" })}>Listo</Button>
+					<Button onClick={onDone}>Listo</Button>
 				) : mode === "ear" ? (
 					<div className="grid grid-cols-[1fr_1.6fr] gap-2.5">
 						<Button look="second" onClick={() => pluck(NOTE[state.string], { volume: 0.8 })}>
@@ -178,7 +185,7 @@ export function Tuner() {
 						<Icon name="mic" />
 						{mic === "denied" || mic === "missing"
 							? "Probar otra vez"
-							: `Escuchar la ${LETTER[state.string]}`}
+							: `Escuchar la ${name(LETTER[state.string])}`}
 					</Button>
 				)}
 			</section>

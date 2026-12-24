@@ -46,6 +46,8 @@ export async function expectToFit(page: Page) {
 
 export const shot = async (page: Page, name: string) => {
 	if (!process.env.SHOTS) return;
+	// Lamps and beams take a moment to light up.
+	await page.waitForTimeout(400);
 	const { width = 0 } = page.viewportSize() ?? {};
 	await page.screenshot({ path: `${process.env.SHOTS}/${name}-${width}.png` });
 };

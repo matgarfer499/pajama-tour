@@ -17,7 +17,7 @@ const screen = tv({
 
 type Props = {
 	title: string;
-	note?: string;
+	note?: ReactNode;
 	/** Something at the right of the title. */
 	action?: ReactNode;
 	back?: boolean;

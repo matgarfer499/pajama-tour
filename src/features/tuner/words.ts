@@ -1,20 +1,22 @@
 import type { MicState } from "@/shared/audio/mic";
-import { type Advice, LETTER, type Mode, type StringNumber } from "./tuning";
+import type { Advice, Mode, StringNumber } from "./tuning";
 
 type Situation = {
 	mode: Mode;
 	mic: MicState;
 	what: Advice;
 	string: StringNumber;
+	/** What the learner calls that string: E, or Mi. */
+	name: string;
 	finished: boolean;
 };
 
 /** What the tuner tells the learner. */
-export function words({ mode, mic, what, string, finished }: Situation): {
+export function words({ mode, mic, what, string, name, finished }: Situation): {
 	title: string;
 	note: string;
 } {
-	const which = `la ${string}ª cuerda (${LETTER[string]})`;
+	const which = `la ${string}ª cuerda (${name})`;
 	const thick = string === 6 ? "Es la más gruesa. " : string === 1 ? "Es la más fina. " : "";
 	if (finished) return { title: "Las seis cuerdas suenan bien", note: "Ya puedes tocar." };
 	if (mode === "ear")

@@ -32,7 +32,6 @@
 	--color-ok: #8be0a8;
 	--color-alarm: #ff8a8a;
 	--ease-stage: cubic-bezier(0.2, 0.8, 0.2, 1);
-	--breakpoint-desk: 900px;
 	--animate-ring: ring 0.09s linear infinite;
 	--animate-nod: nod 0.5s var(--ease-stage);
 	@keyframes ring {
@@ -53,6 +52,15 @@
 	}
 }
 
+/* Two columns: a computer, or a phone lying on its side. */
+@custom-variant desk {
+	@media (min-width: 900px) {
+		@slot;
+	}
+	@media (min-width: 560px) and (max-width: 899.98px) and (orientation: landscape) {
+		@slot;
+	}
+}
 @custom-variant short (@media (max-height: 640px));
 
 @layer base {

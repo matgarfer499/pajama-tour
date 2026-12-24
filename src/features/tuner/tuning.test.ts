@@ -53,3 +53,10 @@ it("changing string keeps the ones that are done", () => {
 	const held = hear(startTuning(0), 2, 900, 0);
 	expect(goTo(held, 5, 1000)).toMatchObject({ string: 5, done: [6], cents: null });
 });
+
+it("the string before, still ringing, is not taken for a mistake", () => {
+	const ringing = { hz: 82.4, cents: -500, clarity: 0.99 };
+	const next = goTo(startTuning(0), 5, 1000);
+	expect(advice(listen(next, ringing, 2000))).toBe("play");
+	expect(advice(listen(next, ringing, 6000))).toBe("another");
+});

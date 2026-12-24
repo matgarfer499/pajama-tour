@@ -33,7 +33,7 @@ const tuner = tv({
 		root: "flex min-h-0 flex-1 flex-col desk:flex-row desk:items-center",
 		pegs: "min-h-0 desk:overflow-hidden flex-1 px-4 pt-2 desk:h-full",
 		panel:
-			"relative z-1 grid shrink-0 gap-2.5 rounded-t-[28px] bg-deep px-4.5 pt-4.5 pb-3.5 desk:mr-10 desk:w-105 desk:rounded-[28px] desk:p-6 short:gap-1.5 short:pt-3 short:pb-2",
+			"relative z-1 grid shrink-0 gap-2.5 rounded-t-[28px] bg-deep px-4.5 pt-4.5 pb-3.5 desk:mr-10 desk:w-105 desk:rounded-[28px] desk:p-6 short:desk:mr-4 short:desk:w-78 short:gap-1.5 short:pt-3 short:pb-2",
 		say: "min-h-17 text-center short:min-h-14",
 		title: "text-[21px] desk:text-2xl short:text-lg",
 		note: "text-[15px] text-lilac short:text-sm short:leading-tight",
@@ -71,7 +71,7 @@ export function Tuner() {
 		const now = performance.now();
 		setState((s) => listen(s, read(window, hertz(NOTE[s.string])), now));
 	});
-	useWakeLock(listening);
+	useWakeLock(!finished && (listening || mode === "ear"));
 
 	// The clock for "I hear nothing" starts when the mic does.
 	useEffect(() => {

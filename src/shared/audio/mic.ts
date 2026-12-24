@@ -8,9 +8,9 @@ type OnBlock = (block: Float32Array, info: MicInfo) => void;
 const FILTERS_OFF = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
 
 /** Opens the mic and calls `onBlock` with every 1024 samples. The answer closes it. */
-async function open(onBlock: OnBlock, signal: AbortSignal): Promise<void> {
-	setSession("play-and-record");
+async function open(onBlock: OnBlock, signal: AbortSignal, onEnd: () => void): Promise<void> {
 	const ctx = audio();
+	setSession("play-and-record");
 	const stream = await navigator.mediaDevices.getUserMedia({ audio: FILTERS_OFF });
 	const stop = () => {
 		for (const track of stream.getTracks()) track.stop();
@@ -18,6 +18,8 @@ async function open(onBlock: OnBlock, signal: AbortSignal): Promise<void> {
 	// The learner left while iOS was asking.
 	if (signal.aborted) return stop();
 	signal.addEventListener("abort", stop);
+	// A call or another app took the mic. Our own stop() does not fire this.
+	stream.getAudioTracks()[0]?.addEventListener("ended", onEnd);
 
 	await ctx.audioWorklet.addModule("/mic-worklet.js");
 	if (signal.aborted) return;
@@ -56,7 +58,11 @@ export function useMic(on: boolean, onBlock: OnBlock): MicState {
 		}
 		const leave = new AbortController();
 		setState("asking");
-		open((block, info) => latest.current(block, info), leave.signal).then(
+		const ended = () => {
+			leave.abort();
+			setState("off");
+		};
+		open((block, info) => latest.current(block, info), leave.signal, ended).then(
 			() => {
 				allowed = true;
 				if (!leave.signal.aborted) setState("listening");

@@ -1,7 +1,16 @@
 /** Carries the records to the server and brings what the other device wrote. */
 import { useEffect, useSyncExternalStore } from "react";
 import { MAX_BATCH_BYTES, type PullAnswer, type PushAnswer } from "@/contract/records";
-import { type Kept, load, receive, retryRefused, settle, subscribe, waiting } from "./store";
+import {
+	type Kept,
+	load,
+	receive,
+	retryRefused,
+	settle,
+	subscribe,
+	takeFromTab,
+	waiting,
+} from "./store";
 
 const TOKEN = "pajama.token";
 const REV = "pajama.rev";
@@ -67,6 +76,11 @@ async function push(): Promise<void> {
 		const { refused } = await call<PushAnswer>("/api/sync", {
 			method: "POST",
 			body: JSON.stringify({ records }),
+		}).catch((error: unknown) => {
+			// Too large on its own: set aside, or it would hold back everything behind it.
+			if (error instanceof Refused && error.status === 413 && sent.length === 1)
+				return { refused: [{ index: 0, field: "" }] };
+			throw error;
 		});
 		const bad = new Set(refused.map(({ index }) => index));
 		settle(sent.filter((_, i) => !bad.has(i)));
@@ -136,9 +150,7 @@ export function useSync(): void {
 			if (document.visibilityState === "visible") void sync();
 		};
 		// Another tab of the app on the PC wrote something.
-		const other = (event: StorageEvent) => {
-			if (event.key?.startsWith("pajama.record:")) load();
-		};
+		const other = (event: StorageEvent) => takeFromTab(event.key, event.newValue);
 		document.addEventListener("visibilitychange", back);
 		addEventListener("online", back);
 		addEventListener("storage", other);

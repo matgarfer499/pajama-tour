@@ -2,7 +2,15 @@
  * The audio test of Phase 1 (docs/plan.md): it answers, on the owner's iPhone and guitar, what no
  * test here can. The numbers stay on the device until the owner copies them.
  */
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+	createContext,
+	type ReactNode,
+	useContext,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import { LETTER, NOTE, STRINGS, type StringNumber } from "@/features/tuner/tuning";
 import { hertz } from "@/music/chords";
 import { changeCounter } from "@/shared/audio/changes";
@@ -16,6 +24,16 @@ import { pluckWatch } from "./pluck-watch";
 import { QUESTIONS, type Question } from "./questions";
 import { add, answer, clear, report, useResults } from "./results";
 import { wav } from "./wav";
+
+/** Which trial has the mic. One at a time: two would write down each other's sound. */
+const Open = createContext<{ now: string | null; set: (trial: string | null) => void }>({
+	now: null,
+	set: () => {},
+});
+function useOpen(trial: string): [boolean, (on: boolean) => void] {
+	const { now, set } = useContext(Open);
+	return [now === trial, (on) => set(on ? trial : null)];
+}
 
 function Trial({ title, how, children }: { title: string; how: ReactNode; children: ReactNode }) {
 	return (
@@ -62,7 +80,7 @@ function useTool<T>(
 }
 
 function StringsTrial() {
-	const [on, setOn] = useState(false);
+	const [on, setOn] = useOpen("strings");
 	const [string, setString] = useState<StringNumber>(6);
 	const all = useResults();
 	const key = `cuerda-${string}`;
@@ -112,7 +130,7 @@ const TAKES = {
 };
 
 function ChangesTrial() {
-	const [on, setOn] = useState(false);
+	const [on, setOn] = useOpen("changes");
 	const [take, setTake] = useState<keyof typeof TAKES>("changes");
 	const [beat, setBeat] = useState<"no" | "yes">("no");
 	const [count, setCount] = useState(0);
@@ -142,6 +160,7 @@ function ChangesTrial() {
 			<Choice
 				label="Prueba"
 				value={take}
+				disabled={on}
 				onChange={setTake}
 				options={[
 					{ value: "changes", name: TAKES.changes.name },
@@ -151,6 +170,7 @@ function ChangesTrial() {
 			<Choice
 				label="Pulso"
 				value={beat}
+				disabled={on}
 				onChange={setBeat}
 				options={[
 					{ value: "no", name: "Sin pulso" },
@@ -169,8 +189,8 @@ function ChangesTrial() {
 				</Button>
 				<Button
 					onClick={() => {
-						if (on) add(key, count);
-						else {
+						if (on && mic === "listening") add(key, count);
+						if (!on) {
 							audio();
 							setCount(0);
 						}
@@ -185,7 +205,7 @@ function ChangesTrial() {
 }
 
 function CleanTrial() {
-	const [on, setOn] = useState(false);
+	const [on, setOn] = useOpen("clean");
 	const [kind, setKind] = useState<"limpia" | "apagada">("limpia");
 	const all = useResults();
 	const key = `nota-${kind}`;
@@ -232,15 +252,16 @@ function CleanTrial() {
 
 function Ask({ question }: { question: Question }) {
 	const { id, title, how, options, play, withMic } = question;
-	const [open, setOpen] = useState(false);
+	const [open, setOpen] = useOpen(id);
 	const all = useResults();
 	const given = (all[id]?.[0] as { respuesta: string } | undefined)?.respuesta ?? "";
 	const mic = useMic(open, () => {});
 	const sound = useRef(play?.sound);
+	const close = useRef(setOpen);
 	useEffect(() => {
 		if (mic !== "listening") return;
 		sound.current?.();
-		const timer = setTimeout(() => setOpen(false), 3500);
+		const timer = setTimeout(() => close.current(false), 3500);
 		return () => clearTimeout(timer);
 	}, [mic]);
 	return (
@@ -324,7 +345,7 @@ function ScreenTrial() {
 const SAMPLE_S = 10;
 
 function SampleTrial() {
-	const [on, setOn] = useState(false);
+	const [on, setOn] = useOpen("sample");
 	const [file, setFile] = useState<File | null>(null);
 	const blocks = useRef<Float32Array[]>([]);
 	const mic = useMic(on, (block, { sampleRate }) => {
@@ -378,6 +399,8 @@ function SampleTrial() {
 
 export function Lab() {
 	const all = useResults();
+	const [now, set] = useState<string | null>(null);
+	const open = useMemo(() => ({ now, set }), [now]);
 	const [copied, setCopied] = useState<"yes" | "no" | null>(null);
 	const text = report(all);
 	return (
@@ -389,14 +412,16 @@ export function Lab() {
 				scroll
 			>
 				<div className="mx-auto grid w-full max-w-130 gap-4 px-4 pt-5 pb-8">
-					<StringsTrial />
-					<ChangesTrial />
-					<CleanTrial />
-					{QUESTIONS.map((question) => (
-						<Ask key={question.id} question={question} />
-					))}
-					<ScreenTrial />
-					<SampleTrial />
+					<Open value={open}>
+						<StringsTrial />
+						<ChangesTrial />
+						<CleanTrial />
+						{QUESTIONS.map((question) => (
+							<Ask key={question.id} question={question} />
+						))}
+						<ScreenTrial />
+						<SampleTrial />
+					</Open>
 					<Trial title="Los resultados" how="Cópialos y pégalos en el chat.">
 						<Button
 							onClick={() => {

@@ -21,6 +21,8 @@ function serviceWorker(): Plugin {
 			// public/ files keep their name when they change, so their content counts too.
 			const hash = createHash("sha256").update(list);
 			for (const f of readdirSync("public").sort()) hash.update(readFileSync(`public/${f}`));
+			// The page itself and its content policy.
+			for (const f of ["index.html", "vite.config.ts"]) hash.update(readFileSync(f));
 			const source = readFileSync("src/app/sw.js", "utf8")
 				.replace("__FILES__", list)
 				.replace("__VERSION__", hash.digest("hex").slice(0, 12));

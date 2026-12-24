@@ -12,8 +12,11 @@ test("@tuned a string in tune is ticked off, and the next one comes", async ({ p
 	await page.goto("/afinador");
 	await page.getByRole("button", { name: "Escuchar la E" }).click();
 	await expect(page.getByRole("button", { name: "6ª cuerda, E, afinada" })).toBeVisible();
-	// The 6th goes on sounding while the 5th is asked for: it must not pass as the 5th.
-	await expect(page.getByRole("heading", { name: "¿Es la 5ª cuerda (A)?" })).toBeVisible();
+	// The 6th goes on sounding while the 5th is asked for: that is no mistake, until it goes on too long.
+	await expect(page.getByRole("heading", { name: "Toca la 5ª cuerda (A)" })).toBeVisible();
+	await expect(page.getByRole("heading", { name: "¿Es la 5ª cuerda (A)?" })).toBeVisible({
+		timeout: 8000,
+	});
 	await expect(page.getByRole("button", { name: "5ª cuerda, A", exact: true })).toBeVisible();
 });
 

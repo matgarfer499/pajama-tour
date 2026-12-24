@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Entry } from "@/contract/records";
 import { elevatorWaltz } from "@/music/fixtures";
-import { load, receive, record, save, waiting } from "./store";
+import { load, receive, record, save, takeFromTab, waiting } from "./store";
 import { sync, token } from "./sync";
 
 /** The Worker's rules in a few lines, so the device's side can be tested without it. */
@@ -29,6 +29,7 @@ beforeEach(() => {
 			const since = Number(new URL(url, "http://x").searchParams.get("since"));
 			return Response.json({ records: server.records.filter((r) => r.rev > since), more: false });
 		}
+		if (String(init.body).length > 500_000) return new Response("{}", { status: 413 });
 		const { records } = JSON.parse(String(init.body)) as { records: Entry[] };
 		const refused = records.flatMap((r, index) =>
 			r.id === server.refuse ? [{ index, field: "body" }] : [],
@@ -107,4 +108,36 @@ it("asks only for what is new, and starts over with another token", async () => 
 	expect(kept.get("pajama.rev")).toBe("1");
 	token.set("good");
 	expect(kept.has("pajama.rev")).toBe(false);
+});
+
+it("a refused change is not replaced by the older copy the server has", async () => {
+	receive([{ ...song("Vieja"), at: "2026-01-05T10:00:00.000Z" } as Entry]);
+	server.refuse = "vals";
+	save(song("Nueva"));
+	await sync();
+	receive([{ ...song("Vieja"), at: "2026-01-05T10:00:00.000Z" } as Entry]);
+	expect(titleHere()).toBe("Nueva");
+});
+
+it("a record too large for the server does not hold back the rest", async () => {
+	save(song("x".repeat(500_001)));
+	record({ type: "tuned", day: "2026-01-05", strings: [6], by: "mic" });
+	await sync();
+	expect(waiting()).toEqual([]);
+	expect(server.records.map((r) => r.kind)).toEqual(["event"]);
+});
+
+it("another tab's write does not drop what did not fit on this device", () => {
+	vi.stubGlobal("localStorage", {
+		...localStorage,
+		setItem: () => {
+			throw new Error("full");
+		},
+	});
+	save(song("Sin sitio"));
+	takeFromTab(
+		"pajama.record:event/a",
+		JSON.stringify({ kind: "event", id: "a", at: "2026-01-05T10:00:00.000Z", body: null }),
+	);
+	expect(waiting()).toHaveLength(1);
 });

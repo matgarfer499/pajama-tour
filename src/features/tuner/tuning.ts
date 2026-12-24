@@ -26,6 +26,8 @@ const HOLD_MS = 650;
 /** With no sound for this long, the last reading is forgotten. */
 const FORGET_MS = 2500;
 const DEAF_MS = 7000;
+/** The string before goes on ringing this long: it is not a mistake of the learner. */
+const RINGING_MS = 4000;
 
 export type Tuning = {
 	string: StringNumber;
@@ -33,6 +35,7 @@ export type Tuning = {
 	/** Cents away from the note; null until the string has been heard. */
 	cents: number | null;
 	recent: readonly number[];
+	changedAt: number;
 	heardAt: number;
 	/** Since when it has been in tune, or null. */
 	since: number | null;
@@ -45,6 +48,8 @@ export const startTuning = (now: number, string: StringNumber = 6): Tuning => ({
 	done: [],
 	cents: null,
 	recent: [],
+	// Nothing was ringing before the first one.
+	changedAt: Number.NEGATIVE_INFINITY,
 	heardAt: now,
 	since: null,
 	deaf: false,
@@ -52,6 +57,7 @@ export const startTuning = (now: number, string: StringNumber = 6): Tuning => ({
 
 export const goTo = (state: Tuning, string: StringNumber, now: number): Tuning => ({
 	...startTuning(now, string),
+	changedAt: now,
 	done: state.done,
 });
 
@@ -69,6 +75,7 @@ export function listen(state: Tuning, reading: Reading | null, now: number): Tun
 		if (quiet > DEAF_MS && !state.deaf) return { ...state, deaf: true };
 		return state;
 	}
+	if (Math.abs(reading.cents) > ANOTHER_STRING && now - state.changedAt < RINGING_MS) return state;
 	// The middle of the last five: one wild reading does not move the light.
 	const recent = [...state.recent, reading.cents].slice(-5);
 	const cents = middle(recent);

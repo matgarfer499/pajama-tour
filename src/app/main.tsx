@@ -27,5 +27,8 @@ createRoot(root).render(
 void navigator.storage?.persist?.().catch(() => {});
 
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
-	window.addEventListener("load", () => void navigator.serviceWorker.register("/sw.js"));
+	window.addEventListener("load", () => {
+		// Not registered: the app works, only not without a connection. The next opening tries again.
+		navigator.serviceWorker.register("/sw.js").catch(() => {});
+	});
 }

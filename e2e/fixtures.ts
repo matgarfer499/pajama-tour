@@ -17,6 +17,16 @@ export { expect, TOKEN };
 export async function expectToFit(page: Page) {
 	const problems = await page.evaluate(() => {
 		const wide = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+		// Clipped by the screen's own frame: no scrolling can bring it back.
+		const lost = [...document.querySelectorAll("nav a, main button, main a")].flatMap((element) => {
+			if (element.closest(".overflow-y-auto")) return [];
+			const { top, bottom } = element.getBoundingClientRect();
+			const nav = document.querySelector("nav")?.getBoundingClientRect();
+			const end = nav && nav.width > nav.height && !element.closest("nav") ? nav.top : innerHeight;
+			return top >= -0.5 && bottom <= end + 0.5
+				? []
+				: [`${element.textContent} is cut off: ${top} to ${bottom}`];
+		});
 		const small = [...document.querySelectorAll("button, a, input, [role=button]")].flatMap(
 			(element) => {
 				const { width, height, left, right } = element.getBoundingClientRect();
@@ -29,7 +39,7 @@ export async function expectToFit(page: Page) {
 					: [`${element.ariaLabel || element.textContent?.trim()}: ${width}x${height} at ${left}`];
 			},
 		);
-		return [...(wide > 0 ? [`${wide}px of sideways scroll`] : []), ...small];
+		return [...(wide > 0 ? [`${wide}px of sideways scroll`] : []), ...lost, ...small];
 	});
 	expect(problems).toEqual([]);
 }

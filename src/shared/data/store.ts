@@ -39,6 +39,14 @@ export function load(): void {
 	changed();
 }
 
+/** Another tab wrote this one. Only this one: what did not fit in localStorage lives here alone. */
+export function takeFromTab(key: string | null, value: string | null): void {
+	const kept = key?.startsWith(PREFIX) ? parse(value) : null;
+	if (!key || !kept) return;
+	records.set(key, kept);
+	changed();
+}
+
 function keep(record: Kept): void {
 	const key = keyOf(record);
 	records.set(key, record);
@@ -72,11 +80,11 @@ export function settle(sent: Kept[], state?: "refused"): void {
 	changed();
 }
 
-/** What another device wrote. A newer change still waiting here stays. */
+/** What another device wrote. A newer change the server does not have stays. */
 export function receive(entries: Entry[]): void {
 	for (const entry of entries) {
 		const here = records.get(keyOf(entry));
-		if (here?.state === "waiting" && here.at > entry.at) continue;
+		if (here?.state && here.at > entry.at) continue;
 		keep(entry);
 	}
 	changed();

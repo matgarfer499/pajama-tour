@@ -13,6 +13,8 @@ const SCREENS = {
 for (const [width, height] of [
 	[393, 852],
 	[320, 568],
+	[852, 393],
+	[667, 375],
 	[1440, 900],
 ] as const) {
 	test(`every screen fits ${width}x${height}`, async ({ page }) => {

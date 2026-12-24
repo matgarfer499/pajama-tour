@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Event } from "../contract/records.ts";
 import type { Chord } from "../music/chords.ts";
-import { CRITERIA, type Criterion, level, progress, triesToday } from "./progress.ts";
+import { CRITERIA, type Criterion, hasPlayed, level, progress, triesToday } from "./progress.ts";
 import { buildSession, chordsOf, MINUTES, presses, type StepId, soothe } from "./session.ts";
 
 const day = "2026-01-05";
@@ -27,6 +27,17 @@ const changes = (count: number, on = day): Event => ({
 	by: "self",
 });
 
+const run = (more: Partial<Extract<Event, { type: "song_run" }>> = {}): Event => ({
+	type: "song_run",
+	day,
+	song: "vals",
+	version: 1,
+	whole: true,
+	bpm: 62,
+	stopped: false,
+	...more,
+});
+
 /** Every state a learner can be in: any mix of what has been done. */
 const DOABLE = [
 	pass("parts"),
@@ -37,6 +48,7 @@ const DOABLE = [
 	pass("strum"),
 	chord("Am"),
 	pass("in-time"),
+	run(),
 ];
 const STATES = Array.from({ length: 2 ** DOABLE.length }, (_, mask) =>
 	progress(DOABLE.filter((_, i) => mask & (1 << i))),
@@ -93,11 +105,13 @@ describe("a session, for every state, duration and sore or not", () => {
 	});
 	it("teaches something new while there is something to learn", () => {
 		for (const { state, steps, sore } of all) {
-			if (sore || state.passed.size + state.known.length === 7) continue;
+			if (sore || state.passed.size + state.known.length + Number(hasPlayed(state)) === 8) continue;
 			const fresh = steps.some(({ id }) =>
-				id.startsWith("chord-")
-					? !state.known.includes(chordsOf(id)[0] as Chord)
-					: id in CRITERIA && !state.passed.has(id as Criterion),
+				id === "song"
+					? !hasPlayed(state)
+					: id.startsWith("chord-")
+						? !state.known.includes(chordsOf(id)[0] as Chord)
+						: id in CRITERIA && !state.passed.has(id as Criterion),
 			);
 			expect(fresh, say(steps)).toBe(true);
 		}
@@ -139,6 +153,15 @@ describe("what is derived", () => {
 		expect(level(progress([]))).toBe(0);
 		expect(level(progress(DOABLE.filter((_, i) => i !== 7)))).toBe(1);
 		expect(level(progress(DOABLE))).toBe(2);
+	});
+	it("a song keeps the stars of the hardest version played whole", () => {
+		const runs = [run({ version: 2 }), run(), run({ version: 3, stopped: true })];
+		expect(progress(runs).songs).toEqual({ vals: { runs: 3, stars: 2 } });
+		expect(progress([run({ version: 3, whole: false })]).songs.vals?.stars).toBe(0);
+		expect(hasPlayed(progress([run({ stopped: true })]))).toBe(false);
+	});
+	it("the living room asks for a whole song", () => {
+		expect(level(progress(DOABLE.slice(0, -1)))).toBe(1);
 	});
 	it("a chord is known with one string still buzzing, not with two", () => {
 		const with4 = { ...chord("Em"), strings: [1, 2, 3, 4] } as Event;

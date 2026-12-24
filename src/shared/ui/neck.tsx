@@ -1,9 +1,9 @@
 /** The neck seen from the front, the nut on top, the thickest string on the left. */
 import type { ReactNode } from "react";
 import { tv } from "tailwind-variants";
-import { type Chord, stringsOf } from "@/music/chords";
+import { shapeOf } from "@/music/chords";
 import { useNamer } from "@/shared/data/learner";
-import { CHORD_COLOR } from "./chord";
+import { colorOf } from "./chord";
 
 const X0 = 46;
 const DX = 29;
@@ -41,11 +41,13 @@ const neck = tv({
 
 type Props = {
 	/** Without one, the strings are open. */
-	chord?: Chord;
+	chord?: string;
 	/** Which fingers are already placed; all of them when absent. */
 	fingers?: readonly number[];
 	frets?: number;
 	looks?: Partial<Record<number, StringLook>>;
+	/** With a capo, it takes the place of the nut. */
+	capo?: boolean;
 	/** Writes 6ª and 1ª over the outer strings. */
 	edges?: boolean;
 	/** Leaves only one kind of mark lit, to explain it. */
@@ -59,8 +61,9 @@ type Props = {
 export function Neck({
 	chord,
 	fingers,
-	frets = 3,
+	frets: least = 3,
 	looks = {},
+	capo = false,
 	edges = false,
 	only,
 	onString,
@@ -69,7 +72,13 @@ export function Neck({
 	children,
 }: Props) {
 	const name = useNamer();
-	const strings = chord ? stringsOf(chord) : null;
+	const shape = chord ? shapeOf(chord) : null;
+	const strings = shape?.strings;
+	const base = shape?.base ?? 1;
+	const bar = shape?.bar;
+	// Down to the last finger, for the few chords that reach a fourth fret.
+	const frets = Math.max(least, ...(strings ?? []).map(({ fret }) => fret - base + 1));
+	const row = (fret: number) => Y0 + (fret - base + 0.64) * FRET;
 	const bottom = Y0 + FRET * frets + 18;
 	const { mark } = neck();
 	return (
@@ -89,7 +98,25 @@ export function Neck({
 				d={`M${X0 - 17},${Y0}h${DX * 5 + 34}l4,${FRET * frets + 18}h${-(DX * 5 + 42)}z`}
 				fill="#5B3550"
 			/>
-			<path d={`M${X0 - 19},${Y0 - 9}h${DX * 5 + 38}v11h${-(DX * 5 + 38)}z`} fill="#FFF3E0" />
+			{capo ? (
+				<rect x={X0 - 25} y={Y0 - 15} width={DX * 5 + 50} height="21" rx="9" fill="#FFC36B" />
+			) : (
+				<path
+					d={`M${X0 - 19},${Y0 - 9}h${DX * 5 + 38}v11h${-(DX * 5 + 38)}z`}
+					fill="#FFF3E0"
+					opacity={base > 1 ? 0.15 : 1}
+				/>
+			)}
+			{base > 1 && (
+				<text
+					x="17"
+					y={Y0 + FRET * 0.6}
+					textAnchor="middle"
+					className="fill-glow text-[17px] font-bold"
+				>
+					{base}º
+				</text>
+			)}
 			{Array.from({ length: frets }, (_, i) => (
 				<path
 					// biome-ignore lint/suspicious/noArrayIndexKey: frets are numbered
@@ -162,6 +189,16 @@ export function Neck({
 					</g>
 				);
 			})}
+			{bar && chord && (
+				<rect
+					x={NECK.x(bar.from) - 14}
+					y={row(bar.fret) - 14}
+					width={(bar.from - bar.to) * DX + 28}
+					height="28"
+					rx="14"
+					fill={colorOf(chord)}
+				/>
+			)}
 			{[1, 2, 3, 4].map((finger) => {
 				const played = strings?.find((each) => each.finger === finger);
 				const placed = played && (!fingers || fingers.includes(finger));
@@ -174,11 +211,11 @@ export function Neck({
 						}).dot({ class: "pointer-events-none" })}
 						style={{
 							transform: played
-								? `translate(${NECK.x(played.string)}px,${Y0 + (played.fret - 0.36) * FRET}px)`
+								? `translate(${NECK.x(played.string)}px,${row(played.fret)}px)`
 								: `translate(${NECK.x(3)}px,${Y0 + FRET}px)`,
 						}}
 					>
-						<circle r="15.5" fill={chord ? CHORD_COLOR[chord] : "#fff"} />
+						<circle r="15.5" fill={chord ? colorOf(chord) : "#fff"} />
 						<text
 							y="6.5"
 							textAnchor="middle"

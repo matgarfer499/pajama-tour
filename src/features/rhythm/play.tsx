@@ -7,7 +7,7 @@ import { usePulse } from "@/shared/audio/beat";
 import { audio, click, pluck, strumNotes } from "@/shared/audio/output";
 import { useNamer } from "@/shared/data/learner";
 import { Button } from "@/shared/ui/button";
-import { CHORD_COLOR, ChordChip } from "@/shared/ui/chord";
+import { ChordChip, colorOf } from "@/shared/ui/chord";
 import { Icon } from "@/shared/ui/icon";
 import { Lights } from "@/shared/ui/lights";
 import { Neck } from "@/shared/ui/neck";
@@ -109,7 +109,7 @@ export function Play({
 			scene={
 				chord ? (
 					<div className={chordStyle()}>
-						<span className={nameStyle()} style={{ color: CHORD_COLOR[chord] }}>
+						<span className={nameStyle()} style={{ color: colorOf(chord) }}>
 							{name(chord)}
 						</span>
 						<Neck chord={chord} />

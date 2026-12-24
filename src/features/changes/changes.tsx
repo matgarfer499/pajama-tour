@@ -14,7 +14,7 @@ import { record, useRecords } from "@/shared/data/store";
 import { localDay } from "@/shared/local-day";
 import { Button } from "@/shared/ui/button";
 import { Choice } from "@/shared/ui/choice";
-import { CHORD_COLOR } from "@/shared/ui/chord";
+import { colorOf } from "@/shared/ui/chord";
 import { Garland, Lights } from "@/shared/ui/lights";
 import { Neck } from "@/shared/ui/neck";
 
@@ -44,7 +44,9 @@ export function Changes({ minutes, onDone }: StepProps) {
 	const { events, progress } = useLearner();
 	const setting = useRecords().settings["count-by"] === "self" ? "self" : "mic";
 	const { known, records } = progress;
-	const pairs = known.flatMap((a, i) => known.slice(i + 1).map((b): Pair => [a, b]));
+	// The last four learned: more pairs than that do not fit.
+	const latest = known.slice(-4);
+	const pairs = latest.flatMap((a, i) => latest.slice(i + 1).map((b): Pair => [a, b]));
 	const [chosen, setChosen] = useState(0);
 	const pair: Pair = pairs[chosen] ?? ["Em", "Am"];
 	const best = records[pairKey(pair)] ?? 0;
@@ -146,7 +148,7 @@ export function Changes({ minutes, onDone }: StepProps) {
 									away: phase === "running" && byMic && beat >= COUNT_IN && chord !== now,
 								})}
 							>
-								<figcaption className={nameStyle()} style={{ color: CHORD_COLOR[chord] }}>
+								<figcaption className={nameStyle()} style={{ color: colorOf(chord) }}>
 									{name(chord)}
 								</figcaption>
 								<Neck chord={chord} className="h-auto max-h-full w-full self-start" />

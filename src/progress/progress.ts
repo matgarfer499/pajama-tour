@@ -16,7 +16,7 @@ export type Pair = readonly [Chord, Chord];
 /** The same pair, whichever chord comes first. */
 export const pairKey = (pair: readonly [string, string]) => [...pair].sort().join("-");
 
-export type Need = { name: "tune" | Criterion | `chord-${Chord}`; done: boolean };
+export type Need = { name: "tune" | "song" | Criterion | `chord-${Chord}`; done: boolean };
 
 export type Progress = {
 	/** Days with practice, in order. */
@@ -27,6 +27,8 @@ export type Progress = {
 	passed: ReadonlySet<Criterion>;
 	/** Most changes in a minute, by pair. */
 	records: Readonly<Record<string, number>>;
+	/** Songs by id: how often each was played, and the hardest version played whole. */
+	songs: Readonly<Record<string, { runs: number; stars: 0 | 1 | 2 | 3 }>>;
 };
 
 const isChord = (name: string): name is Chord => (CHORDS as string[]).includes(name);
@@ -38,6 +40,7 @@ export function progress(events: readonly Event[]): Progress {
 	const known = new Set<Chord>();
 	const passed = new Set<Criterion>();
 	const records: Record<string, number> = {};
+	const songs: Record<string, { runs: number; stars: 0 | 1 | 2 | 3 }> = {};
 	let tuned = false;
 	for (const event of events) {
 		// Tuning alone is not a day of practice.
@@ -51,12 +54,17 @@ export function progress(events: readonly Event[]): Progress {
 			known.add(event.chord);
 		if (event.type === "level_check" && event.passed && isCriterion(event.criterion))
 			passed.add(event.criterion);
+		if (event.type === "song_run") {
+			const { runs, stars } = songs[event.song] ?? { runs: 0, stars: 0 };
+			const earned = event.whole && !event.stopped && event.version > stars;
+			songs[event.song] = { runs: runs + 1, stars: earned ? event.version : stars };
+		}
 		if (event.type === "changes") {
 			const key = pairKey(event.pair);
 			records[key] = Math.max(records[key] ?? 0, event.count);
 		}
 	}
-	return { days: [...days].sort(), known: [...known], tuned, passed, records };
+	return { days: [...days].sort(), known: [...known], tuned, passed, records, songs };
 }
 
 /** Goes at the pair today since the last time it got better. Three are a sign to slow down. */
@@ -73,8 +81,17 @@ export function triesToday(events: readonly Event[], pair: Pair, day: string): n
 	return tries;
 }
 
+/** A whole song without stopping, in any version. */
+export const hasPlayed = ({ songs }: Pick<Progress, "songs">) =>
+	Object.values(songs).some(({ stars }) => stars);
+
 /** What each venue asks before playing there. */
-export function needs({ known, passed, tuned }: Progress): [bedroom: Need[], livingRoom: Need[]] {
+export function needs({
+	known,
+	passed,
+	tuned,
+	songs,
+}: Progress): [bedroom: Need[], livingRoom: Need[]] {
 	const criterion = (name: Criterion): Need => ({ name, done: passed.has(name) });
 	const chord = (name: Chord): Need => ({ name: `chord-${name}`, done: known.includes(name) });
 	return [
@@ -84,7 +101,13 @@ export function needs({ known, passed, tuned }: Progress): [bedroom: Need[], liv
 			criterion("open-strings"),
 			criterion("diagrams"),
 		],
-		[chord("Em"), chord("Am"), criterion("strum"), criterion("in-time")],
+		[
+			chord("Em"),
+			chord("Am"),
+			criterion("strum"),
+			criterion("in-time"),
+			{ name: "song", done: hasPlayed({ songs }) },
+		],
 	];
 }
 

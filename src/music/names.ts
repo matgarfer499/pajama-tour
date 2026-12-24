@@ -11,6 +11,8 @@ const SYLLABLE: Record<string, string> = {
 	B: "Si",
 };
 
-/** `Am` as it is, or `Lam`. */
+/** `Am` as it is, or `Lam`; `G/B` as `Sol/Si`. */
 export const nameOf = (chord: string, names: Names) =>
-	names === "letters" ? chord : chord.replace(/^[A-G]/, (letter) => SYLLABLE[letter] ?? letter);
+	names === "letters"
+		? chord
+		: chord.replace(/(^|\/)([A-G])/g, (_, before, letter) => before + (SYLLABLE[letter] ?? letter));

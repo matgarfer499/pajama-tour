@@ -1,7 +1,7 @@
 /** The rooms of the tour, as models. Each is drawn in a box 350 wide. */
 import type { Chord } from "@/music/chords";
 import { useNamer } from "@/shared/data/learner";
-import { CHORD_COLOR, MiniChord } from "@/shared/ui/chord";
+import { colorOf, MiniChord } from "@/shared/ui/chord";
 import { group, pen } from "./pen";
 
 const U = 18.5;
@@ -50,7 +50,7 @@ export function Bedroom({
 			[0, 4.45, 5.35],
 			review.map((chord, i) => (
 				<g key={chord} transform={`translate(${1 + i * 27},4)`}>
-					<rect width="24" height="42" rx="3" fill={c(CHORD_COLOR[chord])} />
+					<rect width="24" height="42" rx="3" fill={c(colorOf(chord))} />
 					<text
 						x="12"
 						y="27"
@@ -62,7 +62,7 @@ export function Bedroom({
 				</g>
 			)),
 		),
-		right(5, 2.5, 2.9, 3.4, fresh ? CHORD_COLOR[fresh] : "#FFF3EA"),
+		right(5, 2.5, 2.9, 3.4, fresh ? colorOf(fresh) : "#FFF3EA"),
 		fresh &&
 			k.onWall(
 				"right",

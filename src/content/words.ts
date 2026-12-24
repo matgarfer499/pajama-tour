@@ -16,6 +16,7 @@ const STEP: Record<Exclude<StepId, `chord-${string}`>, Naming> = {
 	"in-time": { short: "Cambiar a tiempo", title: "Hoy, cambios a tiempo" },
 	changes: { short: "Cambios", title: "Hoy, a cambiar de acorde" },
 	backing: { short: "Tocar conmigo", title: "Hoy, a tocar" },
+	song: { short: "Una canción", title: "Hoy, una canción entera" },
 	pulse: { short: "Al aire", title: "Hoy, a tocar al aire" },
 	rhythm: { short: "Ritmo sin pisar", title: "Hoy descansan los dedos" },
 	rest: { short: "Descanso", title: "Un descanso" },
@@ -36,6 +37,7 @@ const NEED: Record<Exclude<Need["name"], `chord-${string}`>, string> = {
 	diagrams: "leer 9 de 10 dibujos",
 	strum: "rasguear con el pulgar al pulso",
 	"in-time": "cambiar a tiempo un minuto",
+	song: "tocar una canción entera",
 };
 export const needName = (id: Need["name"], name: Namer): string =>
 	id.startsWith("chord-")
@@ -99,6 +101,10 @@ export const TERMS = {
 	rasguear: {
 		name: "Rasguear",
 		text: "Pasar el pulgar o los dedos por varias cuerdas seguidas, para que suenen juntas.",
+	},
+	cejilla: {
+		name: "Cejilla",
+		text: "Una pinza que pisa las seis cuerdas a la vez. Sube el tono sin cambiar los dibujos de los acordes.",
 	},
 } as const;
 export type Term = keyof typeof TERMS;

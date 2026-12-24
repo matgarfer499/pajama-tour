@@ -1,4 +1,4 @@
-import { attackWatch, loudness, noiseFloor } from "@/shared/audio/level";
+import { attackWatch, farSofter, loudness, noiseFloor } from "@/shared/audio/level";
 import { slidingWindow } from "@/shared/audio/mic";
 import { pitchReader, type Reading, WINDOW } from "@/shared/audio/pitch";
 
@@ -17,6 +17,7 @@ export function pluckWatch(sampleRate: number) {
 	const read = pitchReader(sampleRate);
 	const blockMs = (1024 / sampleRate) * 1000;
 	const struck = attackWatch();
+	const tooSoft = farSofter();
 	const floorOf = noiseFloor(sampleRate);
 	let peak = 0;
 	let elapsed = -1;
@@ -41,6 +42,7 @@ export function pluckWatch(sampleRate: number) {
 		if (reading && reading.clarity > 0.9) readings.push(reading);
 		if (elapsed < 1200) return null;
 		elapsed = -1;
+		if (tooSoft(peak)) return null;
 		const middle = [...readings].sort((a, b) => a.cents - b.cents)[Math.floor(readings.length / 2)];
 		return {
 			cents: middle ? Math.round(middle.cents * 10) / 10 : Number.NaN,

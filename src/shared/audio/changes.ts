@@ -4,7 +4,7 @@
  * what /laboratorio is there to find out (docs/plan.md, Phase 1).
  */
 import { type Chord, hertz, notesOf } from "@/music/chords";
-import { attackWatch } from "./level";
+import { attackWatch, farSofter, loudness } from "./level";
 
 const LOW = 40;
 const HIGH = 88;
@@ -67,6 +67,7 @@ export function changeCounter(pair: readonly [Chord, Chord], sampleRate: number)
 	const wanted = Math.round((AFTER + LISTEN) * sampleRate);
 	const kept = Math.round(LISTEN * sampleRate);
 	const struck = attackWatch();
+	const tooSoft = farSofter();
 	let since: Float32Array[] | null = null;
 	let last: Chord | null = null;
 	let changes = 0;
@@ -93,7 +94,9 @@ export function changeCounter(pair: readonly [Chord, Chord], sampleRate: number)
 				at += part.length;
 			}
 			since = null;
-			const classes = pitchClasses(all.subarray(size - kept), sampleRate);
+			const heard = all.subarray(size - kept);
+			if (tooSoft(loudness(heard))) return null;
+			const classes = pitchClasses(heard, sampleRate);
 			const margin = likeness(classes, first) - likeness(classes, second);
 			// Too close to call: a muted strum, a knock, a voice. Better to miss it than to make it up.
 			if (Math.abs(margin) < 0.03) return null;

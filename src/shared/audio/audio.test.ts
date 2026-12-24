@@ -72,23 +72,32 @@ describe("a far or soft guitar", () => {
 		it(`every string is read most of the time ${softer} times softer than a close one`, () => {
 			for (const note of OPEN) {
 				const random = seeded(note);
-				const sound = render(hertz(note), 48000, 2.2, random).map(
-					(sample) => sample / softer + (random() - 0.5) * 0.0002,
+				const string = render(hertz(note), 48000, 2.2, random);
+				// A moment of silence first: that is how the app learns the room.
+				const quiet = 9600;
+				const sound = Float32Array.from(
+					{ length: quiet + string.length },
+					(_, i) => (string[i - quiet] ?? 0) / softer + (random() - 0.5) * 0.0002,
 				);
-				const heard = listenTo(sound, hertz(note));
+				const heard = listenTo(sound, hertz(note)).slice(Math.ceil(quiet / 2048));
 				const good = heard.filter((cents) => cents !== null && Math.abs(cents) < 6);
 				expect(good.length / heard.length, `note ${note}`).toBeGreaterThan(share);
 			}
 		});
 	}
 
-	it("a steady hum stops being taken for a string", () => {
-		const hum = Float32Array.from(
-			{ length: 48000 * 15 },
-			(_, i) => 0.002 * Math.sin((2 * Math.PI * 100 * i) / 48000),
-		);
+	it("a steady hum is not a string: a soft one never, a loud one not for long", () => {
+		const hum = (level: number) =>
+			listenTo(
+				Float32Array.from(
+					{ length: 48000 * 12 },
+					(_, i) => level * Math.SQRT2 * Math.sin((2 * Math.PI * 100 * i) / 48000),
+				),
+				hertz(45),
+			);
+		expect(hum(0.0015).every((cents) => cents === null)).toBe(true);
 		expect(
-			listenTo(hum, hertz(45))
+			hum(0.004)
 				.slice(-40)
 				.every((cents) => cents === null),
 		).toBe(true);
@@ -145,6 +154,12 @@ describe("counting changes", () => {
 				expect(changes, JSON.stringify(how)).toBeGreaterThanOrEqual(18);
 				expect(changes).toBeLessThanOrEqual(22);
 			}
+		});
+		it(`${pair[1]} on the television is no change while ${pair[0]} is strummed`, () => {
+			const guitar = take(new Array<Chord>(11).fill(pair[0]), 2);
+			const television = take(new Array<Chord>(22).fill(pair[1]), 1);
+			const sound = guitar.map((sample, i) => sample + (television[i] ?? 0) * 0.03);
+			expect(count(pair, sound)).toBeLessThanOrEqual(2);
 		});
 		it(`does not invent changes when ${pair[0]} is strummed 20 times`, () => {
 			const chords = new Array<Chord>(20).fill(pair[0]);

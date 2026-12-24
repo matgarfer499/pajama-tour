@@ -13,13 +13,26 @@ export function loudness(samples: Float32Array): number {
 /** How fast the floor believes that a louder background is here to stay: 1.5 dB a second. */
 const RISE_PER_SECOND = 10 ** (1.5 / 20);
 
+/** Before anything is known of the room. The first quiet moment brings it down at once. */
+const UNKNOWN_ROOM = 0.001;
+
 /** Follows how loud the room is with nobody playing. Takes every block, in order. */
 export function noiseFloor(sampleRate: number) {
-	let floor = SILENCE;
+	let floor = UNKNOWN_ROOM;
 	return (block: Float32Array): number => {
 		const rise = RISE_PER_SECOND ** (block.length / sampleRate);
 		floor = Math.min(floor * rise, Math.max(SILENCE, loudness(block)));
 		return floor;
+	};
+}
+
+/** Tells the guitar from the television or a finger resting on a string: far softer than what was played. */
+export function farSofter() {
+	let loudest = 0;
+	return (level: number): boolean => {
+		if (level < loudest * 0.12) return true;
+		loudest = Math.max(level, loudest * 0.9);
+		return false;
 	};
 }
 

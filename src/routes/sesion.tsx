@@ -2,18 +2,18 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Session } from "@/features/session/session";
 import { MINUTES, type Minutes, STEP_IDS, type StepId } from "@/progress/session";
 
-type Search = { minutos?: Minutes; dolor?: true; solo?: StepId };
+type Search = {
+	minutos?: Minutes | undefined;
+	dolor?: true | undefined;
+	solo?: StepId | undefined;
+};
 
-/** Anyone can type an address: what is not known here is left out. */
-function validateSearch(search: Record<string, unknown>): Search {
-	const minutos = MINUTES.find((each) => each === search.minutos);
-	const solo = STEP_IDS.find((each) => each === search.solo);
-	return {
-		...(minutos ? { minutos } : {}),
-		...(search.dolor === true ? { dolor: true } : {}),
-		...(solo ? { solo } : {}),
-	};
-}
+/** Anyone can type an address. The router keeps what is left out, so what is unknown is overwritten. */
+const validateSearch = (search: Record<string, unknown>): Search => ({
+	minutos: MINUTES.find((each) => each === search.minutos),
+	dolor: search.dolor === true || undefined,
+	solo: STEP_IDS.find((each) => each === search.solo),
+});
 
 export const Route = createFileRoute("/sesion")({ validateSearch, component: Page });
 

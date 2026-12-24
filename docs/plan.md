@@ -164,10 +164,10 @@ These hold in **every** phase. A phase that breaks one is not done.
 
 | # | Criterion | Check |
 |---|---|---|
-| S1 | Every endpoint refuses a request with no token, a wrong token or an unset secret, and answers with no song data | `worker/auth.test.ts` runs all three cases on every route and method. It reads the Worker's route table, so a new route without a case fails |
+| S1 | Every endpoint refuses a request with no token, a wrong token or an unset secret, and answers with no song data | `worker/api.test.ts` runs all three cases on every route in `src/contract/routes.ts`; the Worker does not compile with a route missing from that list |
 | S2 | No public link, share page or shared cache holds a song | API answers carry `cache-control: no-store`; an e2e test saves a song, reads every Cache API entry and finds none of its text. No share route exists |
 | S3 | No song text or token in logs or URLs | The Worker logs only route, status and error code; validation errors return the field, not its value. Test on the 400 answer |
-| S4 | No lyrics, chord sheet or tab copied from a site or a real song in the repo: examples, fixtures, seeds, screenshots, prototype, commit messages | A machine cannot recognise a lyric: it is a review rule in `REVIEW.md`. Fixtures come from one file of invented songs, `src/music/fixtures/invented.ts` |
+| S4 | No lyrics, chord sheet or tab copied from a site or a real song in the repo: examples, fixtures, seeds, screenshots, prototype, commit messages | A machine cannot recognise a lyric: it is a review rule in `REVIEW.md`. Fixtures come from one file of invented songs, `src/music/fixtures.ts` |
 | S5 | Tab, score and audio files are rejected: `.gp*`, `.musicxml`, `.mxl`, `.mp3`, `.m4a`, `.wav`, in any letter case, outside `src/assets/audio/` | `scripts/check-song-files.ts` in lefthook (staged files) and in CI (all tracked files), with its own test |
 | S6 | Real exports, imports and mic samples stay in `private/` | Gitignored; S5's script also rejects any tracked path under `private/` |
 | S7 | The app opens links only. It never fetches, scrapes or proxies a chord site | A `Content-Security-Policy` meta tag in `index.html` with `connect-src 'self'` (the HTML is served as a static file, without passing through the Worker); an e2e test tries to fetch another origin and expects a block. A unit test fails if the Worker's code calls `fetch` |

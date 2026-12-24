@@ -1,0 +1,5 @@
+{
+	"extends": "../tsconfig.json",
+	"compilerOptions": { "lib": ["es2024"], "types": [] },
+	"include": ["index.ts", "auth.ts", "sync.ts", "../worker-configuration.d.ts"]
+}

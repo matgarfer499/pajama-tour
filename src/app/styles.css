@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+@font-face {
+	font-family: "Anybody";
+	src: url("../assets/fonts/anybody.woff2") format("woff2");
+	font-weight: 400 900;
+	font-stretch: 75% 150%;
+	font-display: block;
+}
+@font-face {
+	font-family: "Hanken";
+	src: url("../assets/fonts/hanken.woff2") format("woff2");
+	font-weight: 400 800;
+	font-display: block;
+}
+
+/* "La maqueta": plum when unlit, warm when lit. Tokens from the approved prototype (design/app.css). */
+@theme {
+	--font-sans: "Hanken", system-ui, sans-serif;
+	--font-display: "Anybody", "Hanken", sans-serif;
+	--color-night: #4b3a86;
+	--color-deep: #33265f;
+	--color-pit: #261b4a;
+	--color-soft: #5e4aa5;
+	--color-line: #8d79cf;
+	--color-lilac: #d5caf5;
+	--color-dim: #b9a9ea;
+	--color-peach: #ff9e7a;
+	--color-sun: #ffc36b;
+	--color-glow: #ffe7ae;
+	--color-ink: #241646;
+	--color-ok: #8be0a8;
+	--color-alarm: #ff8a8a;
+	--ease-stage: cubic-bezier(0.2, 0.8, 0.2, 1);
+	--animate-ring: ring 0.09s linear infinite;
+	--animate-nod: nod 0.5s var(--ease-stage);
+	@keyframes ring {
+		25% {
+			transform: translateX(1.3px);
+		}
+		75% {
+			transform: translateX(-1.3px);
+		}
+	}
+	@keyframes nod {
+		30% {
+			transform: rotate(-9deg);
+		}
+		65% {
+			transform: rotate(6deg);
+		}
+	}
+}
+
+/* Two columns: a computer, or a phone lying on its side. */
+@custom-variant desk {
+	@media (min-width: 900px) {
+		@slot;
+	}
+	@media (min-width: 560px) and (max-width: 899.98px) and (orientation: landscape) {
+		@slot;
+	}
+}
+@custom-variant short (@media (max-height: 640px));
+
+@layer base {
+	html {
+		-webkit-tap-highlight-color: transparent;
+		-webkit-text-size-adjust: 100%;
+		overscroll-behavior: none;
+	}
+	body {
+		@apply bg-night font-sans text-base font-medium text-white antialiased;
+		/* The notch, with the phone on its side. */
+		padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+	}
+	h1,
+	h2,
+	h3 {
+		@apply font-display font-[780] text-balance leading-tight;
+	}
+	p {
+		@apply text-pretty;
+	}
+	button,
+	a {
+		touch-action: manipulation;
+		-webkit-user-select: none;
+		user-select: none;
+		-webkit-touch-callout: none;
+	}
+	button {
+		cursor: pointer;
+	}
+	:focus-visible {
+		outline: 3px solid var(--color-glow);
+		outline-offset: 3px;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		::before,
+		::after {
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.01ms !important;
+		}
+	}
+}

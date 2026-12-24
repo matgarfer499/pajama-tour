@@ -27,7 +27,7 @@ const HOLD_MS = 650;
 const FORGET_MS = 2500;
 const DEAF_MS = 7000;
 /** The string before goes on ringing this long: it is not a mistake of the learner. */
-const RINGING_MS = 4000;
+const RINGING_MS = 6000;
 
 export type Tuning = {
 	string: StringNumber;

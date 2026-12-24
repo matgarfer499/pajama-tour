@@ -60,6 +60,7 @@ export function useMic(on: boolean, onBlock: OnBlock): MicState {
 		setState("asking");
 		const ended = () => {
 			leave.abort();
+			setSession("playback");
 			setState("off");
 		};
 		open((block, info) => latest.current(block, info), leave.signal, ended).then(

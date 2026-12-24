@@ -15,7 +15,7 @@ test("@tuned a string in tune is ticked off, and the next one comes", async ({ p
 	// The 6th goes on sounding while the 5th is asked for: that is no mistake, until it goes on too long.
 	await expect(page.getByRole("heading", { name: "Toca la 5ª cuerda (A)" })).toBeVisible();
 	await expect(page.getByRole("heading", { name: "¿Es la 5ª cuerda (A)?" })).toBeVisible({
-		timeout: 8000,
+		timeout: 10_000,
 	});
 	await expect(page.getByRole("button", { name: "5ª cuerda, A", exact: true })).toBeVisible();
 });

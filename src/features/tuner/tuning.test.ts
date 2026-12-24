@@ -58,5 +58,5 @@ it("the string before, still ringing, is not taken for a mistake", () => {
 	const ringing = { hz: 82.4, cents: -500, clarity: 0.99 };
 	const next = goTo(startTuning(0), 5, 1000);
 	expect(advice(listen(next, ringing, 2000))).toBe("play");
-	expect(advice(listen(next, ringing, 6000))).toBe("another");
+	expect(advice(listen(next, ringing, 8000))).toBe("another");
 });

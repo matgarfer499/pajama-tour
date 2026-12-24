@@ -69,6 +69,7 @@ export function Play({
 	const [on, setOn] = useState(false);
 	const [played, setPlayed] = useState(0);
 	const left = Math.max(0, seconds - played);
+	const barSeconds = (BEATS * 60) / bpm;
 	// Whole bars, and one more to count in.
 	const bars = Math.max(1, Math.round((Math.min(left, TAKE_SECONDS) * bpm) / 60 / BEATS));
 	const chordAt = (bar: number) => chords[Math.max(0, bar) % chords.length];
@@ -76,7 +77,7 @@ export function Play({
 	const stop = (beats: number) => {
 		setOn(false);
 		const more = (Math.max(0, beats - BEATS) * 60) / bpm;
-		setPlayed((sum) => (fixed && more < seconds ? 0 : sum + more));
+		setPlayed((sum) => (fixed && more <= seconds - barSeconds ? 0 : sum + more));
 	};
 	const beat = usePulse({
 		on,
@@ -100,7 +101,7 @@ export function Play({
 	const next = chordAt(on && !counting ? bar + 1 : 0);
 	const { chord: chordStyle, name: nameStyle, next: nextStyle, tempo } = play();
 	// Less than a bar is not worth another go.
-	const over = left < (BEATS * 60) / bpm;
+	const over = left < barSeconds;
 	return (
 		<StepScreen
 			title={title}

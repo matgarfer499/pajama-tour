@@ -162,7 +162,7 @@ test("a minute of changes, counted by hand when the mic is denied", async ({ pag
 });
 
 test("changes in time: a minute at sixty, and the learner judges", async ({ page }) => {
-	test.setTimeout(110_000);
+	test.setTimeout(130_000);
 	await having(
 		page,
 		ALL.filter((name) => name !== "in-time"),
@@ -172,6 +172,11 @@ test("changes in time: a minute at sixty, and the learner judges", async ({ page
 	await expect(page.getByText("Cuenta hasta cuatro")).toBeVisible();
 	await expect(page.getByText("Ahora viene")).toBeVisible({ timeout: 10_000 });
 	await shot(page, "a-tiempo");
+	// A bar is not the minute: stopping starts it over, with no way on.
+	await page.getByRole("button", { name: "Parar" }).click();
+	await expect(page.getByRole("button", { name: "Empezar" })).toBeVisible();
+	await expect(page.getByRole("button", { name: "Con esto me vale" })).toBeHidden();
+	await page.getByRole("button", { name: "Empezar" }).click();
 	await expect(page.getByText("Tiempo.")).toBeVisible({ timeout: 70_000 });
 	await page.getByRole("button", { name: "Seguir" }).click();
 	await page.getByRole("button", { name: "Sí" }).click();

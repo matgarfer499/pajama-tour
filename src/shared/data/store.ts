@@ -90,6 +90,19 @@ export function receive(entries: Entry[]): void {
 	changed();
 }
 
+export const allRecords = (): Kept[] => [...records.values()];
+
+/** From a backup: as written there, or later than the deletion it undoes. The server gets it too. */
+export function bring(entries: Entry[]): void {
+	for (const entry of entries) {
+		const before = records.get(keyOf(entry));
+		const after = before ? Date.parse(before.at) + 1 : 0;
+		const at = new Date(Math.max(Date.parse(entry.at), after)).toISOString();
+		keep({ ...entry, at, state: "waiting" });
+	}
+	changed();
+}
+
 export const waiting = () => [...records.values()].filter((r) => r.state === "waiting");
 
 /** A new version of the app or the server may accept what was refused before. */

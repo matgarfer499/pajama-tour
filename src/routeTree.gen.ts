@@ -18,6 +18,8 @@ import { Route as TabsIndexRouteImport } from './routes/_tabs/index'
 import { Route as TabsAfinadorRouteImport } from './routes/_tabs/afinador'
 import { Route as TabsCancionesRouteImport } from './routes/_tabs/canciones'
 import { Route as TabsGiraRouteImport } from './routes/_tabs/gira'
+import { Route as CancionIdRouteImport } from './routes/cancion/$id'
+import { Route as CancionNuevaRouteImport } from './routes/cancion/nueva'
 
 const TabsRoute = TabsRouteImport.update({
   id: '/_tabs',
@@ -63,6 +65,16 @@ const TabsGiraRoute = TabsGiraRouteImport.update({
   path: '/gira',
   getParentRoute: () => TabsRoute,
 } as any)
+const CancionIdRoute = CancionIdRouteImport.update({
+  id: '/cancion/$id',
+  path: '/cancion/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CancionNuevaRoute = CancionNuevaRouteImport.update({
+  id: '/cancion/nueva',
+  path: '/cancion/nueva',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof TabsIndexRoute
@@ -73,6 +85,8 @@ export interface FileRoutesByFullPath {
   '/afinador': typeof TabsAfinadorRoute
   '/canciones': typeof TabsCancionesRoute
   '/gira': typeof TabsGiraRoute
+  '/cancion/$id': typeof CancionIdRoute
+  '/cancion/nueva': typeof CancionNuevaRoute
 }
 export interface FileRoutesByTo {
   '/ajustes': typeof AjustesRoute
@@ -82,6 +96,8 @@ export interface FileRoutesByTo {
   '/afinador': typeof TabsAfinadorRoute
   '/canciones': typeof TabsCancionesRoute
   '/gira': typeof TabsGiraRoute
+  '/cancion/$id': typeof CancionIdRoute
+  '/cancion/nueva': typeof CancionNuevaRoute
   '/': typeof TabsIndexRoute
 }
 export interface FileRoutesById {
@@ -94,6 +110,8 @@ export interface FileRoutesById {
   '/_tabs/afinador': typeof TabsAfinadorRoute
   '/_tabs/canciones': typeof TabsCancionesRoute
   '/_tabs/gira': typeof TabsGiraRoute
+  '/cancion/$id': typeof CancionIdRoute
+  '/cancion/nueva': typeof CancionNuevaRoute
   '/_tabs/': typeof TabsIndexRoute
 }
 export interface FileRouteTypes {
@@ -107,6 +125,8 @@ export interface FileRouteTypes {
     | '/afinador'
     | '/canciones'
     | '/gira'
+    | '/cancion/$id'
+    | '/cancion/nueva'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/ajustes'
@@ -116,6 +136,8 @@ export interface FileRouteTypes {
     | '/afinador'
     | '/canciones'
     | '/gira'
+    | '/cancion/$id'
+    | '/cancion/nueva'
     | '/'
   id:
     | '__root__'
@@ -127,6 +149,8 @@ export interface FileRouteTypes {
     | '/_tabs/afinador'
     | '/_tabs/canciones'
     | '/_tabs/gira'
+    | '/cancion/$id'
+    | '/cancion/nueva'
     | '/_tabs/'
   fileRoutesById: FileRoutesById
 }
@@ -136,6 +160,8 @@ export interface RootRouteChildren {
   DescansoRoute: typeof DescansoRoute
   LaboratorioRoute: typeof LaboratorioRoute
   SesionRoute: typeof SesionRoute
+  CancionIdRoute: typeof CancionIdRoute
+  CancionNuevaRoute: typeof CancionNuevaRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -203,6 +229,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TabsGiraRouteImport
       parentRoute: typeof TabsRoute
     }
+    '/cancion/$id': {
+      id: '/cancion/$id'
+      path: '/cancion/$id'
+      fullPath: '/cancion/$id'
+      preLoaderRoute: typeof CancionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cancion/nueva': {
+      id: '/cancion/nueva'
+      path: '/cancion/nueva'
+      fullPath: '/cancion/nueva'
+      preLoaderRoute: typeof CancionNuevaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -228,6 +268,8 @@ const rootRouteChildren: RootRouteChildren = {
   DescansoRoute: DescansoRoute,
   LaboratorioRoute: LaboratorioRoute,
   SesionRoute: SesionRoute,
+  CancionIdRoute: CancionIdRoute,
+  CancionNuevaRoute: CancionNuevaRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

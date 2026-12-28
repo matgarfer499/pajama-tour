@@ -6,6 +6,7 @@ import { Changes } from "@/features/changes/changes";
 import { Diagrams } from "@/features/lesson/diagrams";
 import { Parts } from "@/features/lesson/parts";
 import { ChordLesson, OpenStrings } from "@/features/lesson/steps";
+import { SongStep } from "@/features/player/song";
 import { Backing, InTime, Pulse, Rhythm, Strum } from "@/features/rhythm/steps";
 import { Tuner } from "@/features/tuner/tuner";
 import type { Chord } from "@/music/chords";
@@ -61,6 +62,7 @@ const STEPS: Record<Exclude<StepId, `chord-${string}`>, ComponentType<StepProps>
 	"in-time": InTime,
 	changes: Changes,
 	backing: Backing,
+	song: SongStep,
 	pulse: Pulse,
 	rhythm: Rhythm,
 	rest: Rest,

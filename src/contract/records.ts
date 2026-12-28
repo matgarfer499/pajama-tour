@@ -88,6 +88,16 @@ export const Event = z.discriminatedUnion("type", [
 		criterion: z.string().regex(/^[a-z0-9-]{1,40}$/),
 		passed: z.boolean(),
 	}),
+	/** A song played, or a part of it. The stars of a song come from here. */
+	z.strictObject({
+		type: z.literal("song_run"),
+		day,
+		song: id,
+		version: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+		whole: z.boolean(),
+		bpm: z.int().min(20).max(250),
+		stopped: z.boolean(),
+	}),
 	z.strictObject({
 		type: z.literal("session"),
 		day,

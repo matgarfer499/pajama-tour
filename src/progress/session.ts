@@ -1,6 +1,6 @@
 /** Builds "Hoy toca": what to practise with the time there is. Pure, so every case can be tested. */
 import { CHORDS, type Chord } from "../music/chords.ts";
-import { CRITERIA, type Criterion, type Progress } from "./progress.ts";
+import { CRITERIA, type Criterion, hasPlayed, type Progress } from "./progress.ts";
 
 export const MINUTES = [5, 15, 30] as const;
 export type Minutes = (typeof MINUTES)[number];
@@ -13,6 +13,8 @@ export type StepId =
 	| "changes"
 	/** Strumming along with the chords that are known. */
 	| "backing"
+	/** A whole song: the learner's own, or the one the app brings. */
+	| "song"
 	/** Strumming the open strings to the pulse, before the first chord. */
 	| "pulse"
 	/** Strumming with the strings muted: rests the fingertips. */
@@ -25,6 +27,7 @@ export const STEP_IDS: StepId[] = [
 	"tune",
 	"changes",
 	"backing",
+	"song",
 	"pulse",
 	"rhythm",
 	"rest",
@@ -33,18 +36,19 @@ export const STEP_IDS: StepId[] = [
 export type Step = { id: StepId; minutes: number };
 
 /** Steps that press strings: in the first levels they add up to 15 minutes at most. */
-const PRESSING = new Set<StepId>(["changes", "backing", "in-time"]);
+const PRESSING = new Set<StepId>(["changes", "backing", "song", "in-time"]);
 export const presses = (id: StepId) => id.startsWith("chord-") || PRESSING.has(id);
 
 /** The chords a step asks for. "all" are the ones known by then. */
 export const chordsOf = (id: StepId): readonly Chord[] | "all" => {
 	if (id.startsWith("chord-")) return [id.slice("chord-".length) as Chord];
-	if (id === "changes" || id === "in-time") return ["Em", "Am"];
+	// The song the app brings has these two; one of the learner's is only picked when they know it.
+	if (id === "changes" || id === "in-time" || id === "song") return ["Em", "Am"];
 	return id === "backing" ? "all" : [];
 };
 
 /** What is still to be learnt, in order. */
-function pending({ known, passed }: Progress): StepId[] {
+function pending({ known, passed, songs }: Progress): StepId[] {
 	const all: StepId[] = [
 		"parts",
 		"chord-Em",
@@ -53,12 +57,14 @@ function pending({ known, passed }: Progress): StepId[] {
 		"strum",
 		"chord-Am",
 		"in-time",
+		"song",
 	];
-	return all.filter((id) =>
-		id.startsWith("chord-")
+	return all.filter((id) => {
+		if (id === "song") return !hasPlayed({ songs });
+		return id.startsWith("chord-")
 			? !known.includes(id.slice("chord-".length) as Chord)
-			: !passed.has(id as Criterion),
-	);
+			: !passed.has(id as Criterion);
+	});
 }
 
 /** With sore fingertips nothing is pressed: rhythm, and reading diagrams. */
@@ -106,14 +112,15 @@ export function buildSession(progress: Progress, minutes: Minutes, soreFingers =
 	const last = known.at(-1);
 	const review: StepId | undefined = both ? "changes" : last && `chord-${last}`;
 	const [next, after] = pending(progress);
-	const hasChord = (soFar: (StepId | undefined)[]) =>
-		known.length > 0 || soFar.some((id) => id?.startsWith("chord-"));
-	const song = (...soFar: (StepId | undefined)[]): StepId =>
-		hasChord(soFar) ? "backing" : "pulse";
+	/** What closes the session: a song, or as near to one as the chords allow. */
+	const song = (...soFar: StepId[]): StepId => {
+		if (both && !soFar.includes("song")) return "song";
+		return known.length > 0 || soFar.some((id) => id.startsWith("chord-")) ? "backing" : "pulse";
+	};
 
 	if (minutes === 5) {
 		if (next) return [step("tune", 1), step(next, 3), step(song(next), 1)];
-		return [step("tune", 1), step("changes", 2), step("backing", 2)];
+		return [step("tune", 1), step("changes", 2), step("song", 2)];
 	}
 	// Nothing new: a chord again, string by string.
 	const fresh = next ?? (last ? (`chord-${last}` as const) : "diagrams");

@@ -13,6 +13,8 @@ export const QUESTIONS = 10;
 export const ENOUGH = 9;
 
 type Random = () => number;
+/** The chords of the first year, simplest first. */
+const FIRST = CHORDS.slice(0, 6);
 const pick = <T>(from: readonly T[], random: Random): T =>
 	from[Math.floor(random() * from.length)] as T;
 
@@ -93,7 +95,7 @@ export function quiz(random: Random = Math.random): Question[] {
 	while (questions.length < QUESTIONS) {
 		const n = questions.length;
 		const next =
-			n % 5 === 4 ? readTab(n > 5, random) : read(pick(CHORDS, random), (n % 5) % 4, random);
+			n % 5 === 4 ? readTab(n > 5, random) : read(pick(FIRST, random), (n % 5) % 4, random);
 		const same = (each: Question) =>
 			each.ask === next.ask && JSON.stringify(each.show) === JSON.stringify(next.show);
 		if (!questions.some(same)) questions.push(next);

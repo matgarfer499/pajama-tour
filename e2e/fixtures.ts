@@ -33,7 +33,8 @@ export async function expectToFit(page: Page) {
 				if (!width) return [];
 				const fits = left >= -0.5 && right <= innerWidth + 0.5;
 				// The six pegs share the headstock's height: 40 px each on the smallest screen.
-				const least = element instanceof SVGElement ? 40 : 44;
+				// WebKit gives 43.99998 for 44.
+				const least = (element instanceof SVGElement ? 40 : 44) - 0.01;
 				return width >= least && height >= least && fits
 					? []
 					: [`${element.ariaLabel || element.textContent?.trim()}: ${width}x${height} at ${left}`];

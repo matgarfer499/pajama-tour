@@ -5,7 +5,7 @@ const sheet = tv({
 	slots: {
 		dialog:
 			"m-0 mt-auto max-h-[86dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[28px] bg-deep text-white backdrop:bg-[#150C33B3] open:animate-rise desk:mx-auto desk:mb-auto desk:max-w-115 desk:rounded-[28px]",
-		body: "grid gap-3.5 px-5 pb-[calc(22px+env(safe-area-inset-bottom))] desk:py-6",
+		body: "grid grid-cols-[minmax(0,1fr)] gap-3.5 px-5 pb-[calc(22px+env(safe-area-inset-bottom))] desk:py-6",
 		grab: "grid h-7 w-full cursor-grab touch-none place-items-center after:h-1.25 after:w-11.5 after:rounded-full after:bg-line desk:hidden",
 		title: "text-[21px]",
 	},

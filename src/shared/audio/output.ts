@@ -1,4 +1,4 @@
-import { type Chord, hertz, notesOf } from "@/music/chords";
+import { hertz, notesOf } from "@/music/chords";
 import { pluckedString } from "./string";
 
 type SessionType = "playback" | "play-and-record";
@@ -57,7 +57,7 @@ export const strumNotes = (notes: readonly number[], { volume = 0.25, ...how }: 
 	notes.forEach((midi, i) => {
 		pluck(midi, { ...how, delay: i * 0.018, volume });
 	});
-export const strum = (chord: Chord, how?: How) => strumNotes(notesOf(chord), how);
+export const strum = (chord: string, how?: How) => strumNotes(notesOf(chord), how);
 
 /** One click of the metronome, at an exact moment of the audio clock. */
 export function click(at: number, accent = false): void {

@@ -17,6 +17,7 @@ import { changeCounter } from "@/shared/audio/changes";
 import { type MicInfo, type MicState, useMic } from "@/shared/audio/mic";
 import { audio, audioState, click } from "@/shared/audio/output";
 import { pluckWatch } from "@/shared/audio/pluck-watch";
+import { handOver } from "@/shared/hand-over";
 import { Button } from "@/shared/ui/button";
 import { Choice } from "@/shared/ui/choice";
 import { Screen } from "@/shared/ui/screen";
@@ -363,19 +364,6 @@ function SampleTrial() {
 		blocks.current = [];
 		setOn(false);
 	});
-	const share = async () => {
-		if (!file) return;
-		if (navigator.canShare?.({ files: [file] })) {
-			// Closing the share sheet is not a failure.
-			await navigator.share({ files: [file] }).catch(() => {});
-			return;
-		}
-		const link = document.createElement("a");
-		link.href = URL.createObjectURL(file);
-		link.download = file.name;
-		link.click();
-		setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
-	};
 	return (
 		<Trial
 			title="Una muestra"
@@ -397,7 +385,7 @@ function SampleTrial() {
 				>
 					Grabar
 				</Button>
-				<Button disabled={!file} onClick={() => void share()}>
+				<Button disabled={!file} onClick={() => file && void handOver(file)}>
 					Compartir
 				</Button>
 			</div>

@@ -171,14 +171,21 @@ function heading(line: string): { name: string; repeats: number; rest: string } 
 /** ChordPro's `[Am]` inside the lyrics. */
 function inline(line: string): DraftSegment[] | null {
 	const marks = [...line.matchAll(/\[([^\]]+)\]/g)].flatMap(({ index, 0: all, 1: inside = "" }) => {
-		const chord = readChord(inside.trim());
-		return chord ? [{ index, end: index + all.length, chord }] : [];
+		const raw = inside.trim();
+		const chord = readChord(raw);
+		if (!chord && (!raw || NOISE.test(raw))) return [];
+		return [
+			{ index, end: index + all.length, ...(chord ? { chord } : { unknown: raw.slice(0, 20) }) },
+		];
 	});
-	if (!marks[0]) return null;
+	if (!marks[0] || !marks.some((mark) => "chord" in mark)) return null;
 	const before = line.slice(0, marks[0].index);
 	return [
 		...(before.trim() ? [{ text: before }] : []),
-		...marks.map(({ end, chord }, i) => ({ chord, text: line.slice(end, marks[i + 1]?.index) })),
+		...marks.map(({ index: _, end, ...mark }, i) => ({
+			...mark,
+			text: line.slice(end, marks[i + 1]?.index),
+		})),
 	];
 }
 

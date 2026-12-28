@@ -202,7 +202,7 @@ export function Player({ id, title, sheet, own, onDone, back }: Props) {
 	};
 	const toggle = () => {
 		if (on) halt(at);
-		else if (capo && placed !== capo) setOpen("capo");
+		else if (placed !== capo) setOpen("capo");
 		else begin();
 	};
 	const go = (to: number) => {

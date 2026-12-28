@@ -22,6 +22,13 @@ export function CapoSheet({
 	onReady: () => void;
 	onClose: () => void;
 }) {
+	if (!fret)
+		return (
+			<Sheet title="Quita la cejilla" onClose={onClose}>
+				<p className="text-lilac">Así como la vas a tocar ahora, esta canción va sin ella.</p>
+				<Button onClick={onReady}>Ya está quitada</Button>
+			</Sheet>
+		);
 	return (
 		<Sheet title={`Pon la cejilla en el traste ${fret}`} onClose={onClose}>
 			<CapoNeck fret={fret} />

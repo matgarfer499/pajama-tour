@@ -71,6 +71,11 @@ describe("a whole song", () => {
 			["Estribillo", "[A]Subo al quinto en [D]zapatillas", "[A]con la guitarra a la [E]espalda"],
 		]);
 	});
+	it("asks about a ChordPro mark it cannot read", () => {
+		const draft = parseSong("[Am]hola [Hm]vecino [x2]");
+		expect(say(draft)).toEqual([["Canción", "[Am]hola [Hm?]vecino [x2]"]]);
+		expect(doubts(draft.sections)).toBe(1);
+	});
 	it("finds the parts, how often they repeat and the chords beside their name", () => {
 		const text =
 			"Capo: 3er traste\nIntro: LAm  SOL\n\nCoro x2\nDO\nhola\n[Final]\nSolo tú y yo\n(Puente)\nRE - LA - RE";

@@ -112,6 +112,11 @@ test("a pasted song is saved, played offline with a capo and found on the other 
 	await looks(page, "player-voice");
 	await page.getByRole("button", { name: "Más grave" }).click();
 	await page.getByRole("button", { name: "Listo" }).click();
+	// The original has no capo: it has to come off first.
+	await page.getByRole("button", { name: /^Versión básica/ }).click();
+	await page.getByRole("radio", { name: "Original" }).click();
+	await page.getByRole("button", { name: "Tocar", exact: true }).click();
+	await expect(page.getByRole("dialog", { name: "Quita la cejilla" })).toBeVisible();
 
 	const other = await browser.newContext();
 	const second = await other.newPage();
@@ -149,6 +154,38 @@ test("the song the app brings, whole, gives its star", async ({ page }) => {
 	await expect(page.getByRole("img", { name: "1 de 3 estrellas" })).toBeVisible();
 	await page.goto("/gira");
 	await expect(page.getByText("tocar una canción entera")).toHaveCount(0);
+});
+
+test("a session never opens a song with chords still to learn", async ({ page }) => {
+	await page.addInitScript(() => {
+		const put = (kind: string, id: string, body: object) =>
+			localStorage.setItem(
+				`pajama.record:${kind}/${id}`,
+				JSON.stringify({ kind, id, at: "2026-01-05T10:00:00.000Z", body }),
+			);
+		const rang = { type: "chord_clean", day: "2026-01-05" };
+		put("event", "em", { ...rang, chord: "Em", strings: [6, 5, 4, 3, 2, 1] });
+		put("event", "am", { ...rang, chord: "Am", strings: [5, 4, 3, 2, 1] });
+		const segments = [
+			{ chord: "Em", text: "" },
+			{ chord: "Am7", text: "" },
+		];
+		const sheet = { pasted: "", verified: true, capo: 0, beats: 4 };
+		put("song", "gotera", {
+			title: "La gotera",
+			art: "moon",
+			added_at: "2026-01-05T10:00:00.000Z",
+			sheet: { ...sheet, sections: [{ name: "Todo", repeats: 1, lines: [{ segments }] }] },
+		});
+		// Am7 is not known; the easy version makes it Am.
+		const version = localStorage.getItem("version") ?? "1";
+		put("setting", "play-gotera", { value: `{"version":${version}}` });
+	});
+	await page.goto("/sesion?solo=song");
+	await expect(page.getByRole("heading", { level: 1 })).toHaveText("La gotera");
+	await page.evaluate(() => localStorage.setItem("version", "3"));
+	await page.reload();
+	await expect(page.getByRole("heading", { level: 1 })).toHaveText("La nevera canta bajito");
 });
 
 test("a part repeats until it is stopped, and gives no star", async ({ page }) => {

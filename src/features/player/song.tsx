@@ -1,14 +1,15 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { StepProps } from "@/features/session/step";
 import { lowFridge } from "@/music/fixtures";
 import { chordsIn } from "@/music/parse";
-import { missing, type Sheet } from "@/music/versions";
+import { arrange, type Sheet } from "@/music/versions";
 import { useLearner } from "@/shared/data/learner";
 import { useRecords } from "@/shared/data/store";
 import { button } from "@/shared/ui/button";
 import { Icon } from "@/shared/ui/icon";
 import { Screen } from "@/shared/ui/screen";
+import { choicesId, keepChoices, readChoices } from "./choices";
 import { Player } from "./player";
 
 /** The song the app brings, for whoever has none. It is not a record: nobody added it. */
@@ -53,18 +54,28 @@ export function SongPage({ id }: { id: string }) {
 	);
 }
 
-/** In a session: the song played least among those whose chords are all known. */
+/** In a session: the song played least among those whose chords, as it was last played, are known. */
 export function SongStep({ onDone }: StepProps) {
-	const { songs } = useRecords();
+	const { songs, settings } = useRecords();
 	const { progress } = useLearner();
+	const known: readonly string[] = progress.known;
+	const fits = (id: string, sheet: Sheet) => {
+		const kept = readChoices(settings[choicesId(id)]);
+		return arrange(sheet, kept.version, known, kept).chords.every((chord) => known.includes(chord));
+	};
 	const [{ id, body }] = useState(() => {
 		const ready = songs.flatMap(({ id, body: { sheet, ...body } }) =>
-			sheet && chordsIn(sheet.sections).length && !missing(sheet, progress.known).length
+			sheet && chordsIn(sheet.sections).length && fits(id, sheet)
 				? [{ id, body: { ...body, sheet } }]
 				: [],
 		);
 		const runs = (song: { id: string }) => progress.songs[song.id]?.runs ?? 0;
 		return ready.sort((a, b) => runs(a) - runs(b))[0] ?? OURS;
 	});
+	const [lost] = useState(() => !fits(id, body.sheet));
+	useEffect(() => {
+		// Only the app's own song gets here so: back to the two chords it was written with.
+		if (lost) keepChoices(id, { version: 1 });
+	}, [lost, id]);
 	return <Player id={id} title={body.title} sheet={body.sheet} own={false} onDone={onDone} />;
 }

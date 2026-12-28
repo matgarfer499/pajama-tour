@@ -70,6 +70,28 @@ const DRAWINGS = {
 	close: <path d="M6,6l12,12M18,6L6,18" />,
 	plus: <path d="M12,5v14M5,12h14" />,
 	minus: <path d="M5,12h14" />,
+	check: <path d="M5,12.5l4.5,4.5L19,7" />,
+	play: <path d="M8,4.5v15l11.5,-7.5z" fill="currentColor" />,
+	pause: <path d="M8,5v14M16,5v14" strokeWidth="4" />,
+	loop: (
+		<path d="M5,10a7,6 0 0 1 12.5,-2.5M19,14a7,6 0 0 1 -12.5,2.5M18,3.5v4.5h-4.5M6,20.5v-4.5h4.5" />
+	),
+	/** Opens another page. */
+	link: <path d="M9,5H5v14h14v-4M13,4h7v7M20,4l-9,9" />,
+	star: (
+		<path
+			d="M12,2.5l2.9,6.1 6.6,.9 -4.8,4.6 1.2,6.6L12,17.5l-5.9,3.2 1.2,-6.6L2.5,9.5l6.6,-.9z"
+			fill="currentColor"
+		/>
+	),
+	/** A capo across the strings. */
+	capo: (
+		<>
+			<path d="M7,2v20M11,2v20M15,2v20" opacity=".55" strokeWidth="1.5" />
+			<path {...fill} d="M3.5,9.5h17v5h-17z" />
+			<path d="M20.5,12h2" />
+		</>
+	),
 	metronome: (
 		<>
 			<path {...fill} d="M8.5,3h7l3.5,18h-14z" />

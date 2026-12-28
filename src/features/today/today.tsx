@@ -5,6 +5,7 @@ import { tv } from "tailwind-variants";
 import { stepName } from "@/content/words";
 import { SoreSheet } from "@/features/session/sore";
 import type { Chord } from "@/music/chords";
+import { hasPlayed } from "@/progress/progress";
 import { buildSession, MINUTES, type Minutes, type Step } from "@/progress/session";
 import { audio } from "@/shared/audio/output";
 import { useLearner, useNamer } from "@/shared/data/learner";
@@ -54,7 +55,7 @@ const PLACES = [
 function place(steps: Step[], isFresh: (step: Step) => boolean) {
 	const tune = steps.find(({ id }) => id === "tune");
 	const last = steps.at(-1);
-	const song = last && ["backing", "pulse", "rhythm"].includes(last.id) ? last : undefined;
+	const song = last && ["song", "backing", "pulse", "rhythm"].includes(last.id) ? last : undefined;
 	const middle = steps.filter((step) => step !== tune && step !== song && step.id !== "rest");
 	const fresh = middle.find((step) => isFresh(step) && step.id !== "parts");
 	const first = middle.find((step) => step !== fresh);
@@ -74,7 +75,9 @@ export function Today() {
 	const knows = ({ id }: Step) =>
 		id.startsWith("chord-")
 			? known.includes(id.slice("chord-".length) as Chord)
-			: (passed as ReadonlySet<string>).has(id);
+			: id === "song"
+				? hasPlayed(progress)
+				: (passed as ReadonlySet<string>).has(id);
 	const isNew = (step: Step) =>
 		!knows(step) && !["tune", "changes", "backing", "pulse", "rhythm", "rest"].includes(step.id);
 	const placed = place(steps, isNew);

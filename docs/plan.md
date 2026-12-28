@@ -113,7 +113,7 @@ CREATE INDEX records_rev ON records (rev);
 | `changes` | pair, count, `by`: mic or self |
 | `chord_clean` | chord, strings that rang |
 | `level_check` | level, criterion, passed |
-| `song_run` | song, version 1-3, section or whole, tempo, stopped or not, concert or not |
+| `song_run` | song, version 1-3, section or whole, tempo, stopped or not (concert or not arrives with Phase 4) |
 | `session` | local date, planned and practised seconds, steps done, reason if stopped |
 
 **Everything else is derived and never stored:** known chords, records, level, XP, stars, days
@@ -154,7 +154,8 @@ type Line = { segments: { chord?: string; bars?: number; text: string }[] }
   reconnecting. A 401 or a lost connection keeps the queue. A record the server calls invalid is set
   aside and shown in Ajustes; it is never dropped silently.
 - Export writes one JSON file with every record and **without the token**. Import shows what it will
-  add or update, merges by the same rules and deletes nothing.
+  add or update, merges by the same rules and deletes nothing. One exception: a song taken off here comes back, which
+  is what a copy is for.
 - shortcut: the local copy lives in `localStorage` (about 5 MB, enough for some 200 songs, judgement).
   Move to IndexedDB when it passes 3 MB; Ajustes shows the size.
 

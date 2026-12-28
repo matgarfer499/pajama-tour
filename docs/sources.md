@@ -13,11 +13,14 @@ What the lessons in `src/content/` and `src/features/lesson/` claim, and where i
 | A flat finger mutes the string next to it | Siccas, left-hand technique |
 | Never steel strings on a nylon-string guitar | [MusicRadar](https://musicradar.com/tuition/guitars/guitar-setup-how-to-restring-a-nylon-string-classical-guitar-626676), [Martin: steel and nylon guitars](https://martinguitar.com/blog-categories/from-the-factory/blog-032024-steel-vs-nylon-guitars.html) |
 | Tingling, swelling or wrist pain: stop, and see a doctor if it goes on; loss of feeling or movement does not wait | [NHS: wrist pain](https://www.nhs.uk/symptoms/hand-pain/wrist-pain/), [Iowa Head and Neck Protocols: guitar playing](https://iowaprotocols.medicine.uiowa.edu/protocols/guitar-playing-part-1-health-considerations-music-and-medicine-monday) |
+| The capo goes just behind the fret, not on top of it | [D'Addario](https://www.daddario.com/blogs/guitar/how-to-put-a-capo-on-a-guitar), [Shubb](https://shubb.com/applying-the-capo/) |
+| With a capo the chord shapes stay the same and sound higher | [Gear4music](https://www.gear4music.com/blog/how-to-use-a-capo) |
 
 ## Not confirmed, so not said
 
 - **Which way a peg turns to tighten.** No source read says it, and it depends on how the string is
   wound. The tuner says "if it goes down, turn it the other way".
+- **Which finger strums up.** The sources differ, so the player only shows the arrow.
 - **How soon fingertips stop being sore.** The app gives no number of weeks.
 
 ## Videos

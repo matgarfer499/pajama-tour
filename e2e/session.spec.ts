@@ -182,7 +182,8 @@ test("changes in time: a minute at sixty, and the learner judges", async ({ page
 	await page.getByRole("button", { name: "Sí" }).click();
 	expect(await events(page, "level_check")).toMatchObject([{ criterion: "in-time", passed: true }]);
 	await page.getByRole("link", { name: "Ver la gira" }).click();
-	await expect(page.getByRole("heading", { name: "El salón, encendido" })).toBeVisible();
+	// What is left for the living room is a whole song.
+	await expect(page.getByText("tocar una canción entera")).toBeVisible();
 });
 
 test("a single step from the tour brings the chords it needs first", async ({ page }) => {
@@ -233,11 +234,11 @@ test("offline, a session works and is sent later", async ({ page, context }) => 
 });
 
 test("a title goes on the list, comes off it, and is only text", async ({ page }) => {
-	await page.goto("/canciones");
+	await page.goto("/canciones?ver=quiero");
 	const title = "Vals <img src=x onerror=alert(1)> del ascensor";
 	await page.getByLabel("Título de la canción").fill(title);
 	await page.getByRole("button", { name: "Apuntar" }).click();
-	await expect(page.getByRole("listitem")).toHaveText(title);
+	await expect(page.getByRole("listitem")).toContainText(title);
 	await expect(page.locator("li img")).toHaveCount(0);
 	await expectToFit(page);
 	await shot(page, "canciones-lista");
@@ -279,6 +280,7 @@ for (const [width, height] of [
 			"in-time",
 			"changes",
 			"backing",
+			"song",
 			"rhythm",
 			"rest",
 			"chord-Em",

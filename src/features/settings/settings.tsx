@@ -7,6 +7,7 @@ import { Button, button } from "@/shared/ui/button";
 import { Choice } from "@/shared/ui/choice";
 import { Screen } from "@/shared/ui/screen";
 import { plural } from "@/shared/words";
+import { Backup } from "./backup";
 
 const STATUS: Record<SyncState, string> = {
 	idle: "Todavía no he sincronizado.",
@@ -80,6 +81,7 @@ export function Settings() {
 							]}
 						/>
 					</div>
+					<Backup />
 					<div className="grid gap-3">
 						<h2 className="text-xl">Prueba de audio</h2>
 						<p className="text-lilac">

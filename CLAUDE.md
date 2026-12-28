@@ -48,6 +48,8 @@ Stop and explain before merging a change to any of these:
 - `src/progress/`: pure logic: the session of the day, and what follows from the events (days, records,
   known chords, levels). Nothing derived is stored.
 - `src/content/`: the words of the lessons. A claim needs its source in `docs/sources.md`.
+- `src/music/parse.ts` reads a pasted song and `versions.ts` works out its three versions, which are
+  never stored.
 - `worker/`: the API, one Worker that also serves the app.
 - `src/contract/`, `src/music/`, `src/progress/` and `src/shared/audio/` use relative imports with `.ts`, so Node and
   the Worker can run them.

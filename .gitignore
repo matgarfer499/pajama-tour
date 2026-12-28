@@ -10,3 +10,6 @@ worker-configuration.d.ts
 .claude/worktrees/
 # Real songs, exports, imports and mic samples never enter this repo (docs/plan.md, S4-S6).
 private/
+
+# A backup made with the app holds the songs.
+pajama-tour-*.json

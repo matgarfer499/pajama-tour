@@ -26,13 +26,15 @@ const player = tv({
 	slots: {
 		root: "flex min-h-0 flex-1 flex-col",
 		head: "flex shrink-0 items-center gap-2.5 px-4.5 desk:px-10 short:desk:px-4",
-		title: "line-clamp-2 min-w-0 flex-1 text-xl break-words desk:text-[34px] short:text-lg",
+		title:
+			"line-clamp-2 min-w-0 flex-1 text-xl break-words desk:text-[34px] short:text-lg max-[350px]:text-[17px]",
 		body: "relative grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)_auto] desk:grid-cols-[minmax(0,1fr)_minmax(0,46vw)] desk:grid-rows-[minmax(0,1fr)_auto] desk:gap-x-8 desk:px-10 desk:pt-4 short:desk:gap-x-3 short:desk:px-3 short:desk:pt-1",
 		top: "grid grid-cols-2 gap-x-3.5 gap-y-1.5 px-4 pt-1 pb-2.5 desk:col-start-2 desk:row-start-1 desk:min-h-0 desk:grid-rows-[minmax(0,1fr)_auto] desk:px-0",
 		neck: "grid h-[clamp(96px,25dvh,212px)] grid-rows-[auto_minmax(0,1fr)] justify-items-center transition-opacity desk:h-full desk:max-h-105 desk:min-h-0 desk:self-center",
 		name: "font-display text-[32px] leading-none font-extrabold desk:text-5xl short:text-xl",
 		when: "font-sans text-sm font-semibold text-lilac",
 		beats: "col-span-2 flex min-h-11 items-center gap-3 text-sm leading-tight text-lilac",
+		hint: "min-w-0 flex-1",
 		words: "min-h-0 desk:col-start-1 desk:row-span-2 desk:row-start-1 desk:grid grid [&>*]:h-full",
 		dock: "grid gap-2 bg-night px-4 pt-1.5 pb-[max(env(safe-area-inset-bottom),14px)] desk:col-start-2 desk:row-start-2 desk:px-0 short:gap-1 short:pb-2",
 		parts: "flex h-11.5 gap-1 overflow-x-auto overscroll-contain [scrollbar-width:none]",
@@ -45,6 +47,8 @@ const player = tv({
 			"absolute inset-0 z-10 grid place-items-center content-center gap-3 rounded-[28px] bg-pit/85 text-center font-display text-xl font-[780] desk:inset-auto desk:top-4 desk:left-10 desk:h-[calc(100%-1rem)] desk:w-[calc(54vw-6rem)] short:desk:left-3 short:desk:w-[calc(54vw-2rem)]",
 	},
 	variants: {
+		// Beside the capo there is no room for the words on a small screen; the arrows say it too.
+		capo: { true: { hint: "max-[350px]:invisible max-[350px]:h-0 short:invisible short:h-0" } },
 		/** On a phone, playing leaves only what is read from the music stand. */
 		on: {
 			true: {
@@ -239,7 +243,7 @@ export function Player({ id, title, sheet, own, onDone, back }: Props) {
 		if (box && now) box.scrollLeft = now.offsetLeft - box.offsetLeft - box.clientWidth / 3;
 	}, [section]);
 
-	const style = player({ on, loop });
+	const style = player({ on, loop, capo: capo > 0 });
 	const neck = (chord: string | undefined, when: string, later: boolean) => {
 		const as = chord && shapeOf(chord)?.as;
 		return (
@@ -283,7 +287,7 @@ export function Player({ id, title, sheet, own, onDone, back }: Props) {
 					{neck(next?.chord, "luego", true)}
 					<div className={style.beats()}>
 						<Beats strum={strum} now={on ? inBar : -1} />
-						<p className="min-w-0 flex-1">
+						<p className={style.hint()}>
 							{version === 1 ? EASY : "Abajo y arriba, según las flechas."}
 						</p>
 						{capo > 0 && (

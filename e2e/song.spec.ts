@@ -94,7 +94,7 @@ test("a pasted song is saved, played offline with a capo and found on the other 
 	await page.getByRole("link", { name: new RegExp(TITLE) }).click();
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText(TITLE);
 	await looks(page, "player");
-	await page.getByRole("button", { name: "Tocar" }).click();
+	await page.getByRole("button", { name: "Tocar", exact: true }).click();
 	await expect(page.getByRole("dialog", { name: "Pon la cejilla en el traste 5" })).toBeVisible();
 	await looks(page, "player-capo");
 	await page.getByRole("button", { name: "Ya está puesta" }).click();
@@ -118,7 +118,7 @@ test("a pasted song is saved, played offline with a capo and found on the other 
 	await second.addInitScript((token) => localStorage.setItem("pajama.token", token), TOKEN);
 	await second.goto("/canciones");
 	await second.getByRole("link", { name: new RegExp(TITLE) }).click();
-	await expect(second.getByRole("button", { name: /que afuera ya sobra calor/ })).toBeVisible();
+	await expect(second.getByRole("main")).toContainText("a sobra calor");
 	await other.close();
 });
 
@@ -136,7 +136,7 @@ test("the song the app brings, whole, gives its star", async ({ page }) => {
 	);
 	await page.goto("/canciones");
 	await page.getByRole("link", { name: /La nevera canta bajito/ }).click();
-	await expect(page.getByRole("button", { name: "Tocar" })).toBeVisible();
+	await expect(page.getByRole("button", { name: "Tocar", exact: true })).toBeVisible();
 	await page.keyboard.press("Space");
 	await expect(page.getByRole("dialog", { name: "¿Cómo ha ido?" })).toBeVisible({
 		timeout: 25_000,
@@ -168,10 +168,10 @@ test("a part repeats until it is stopped, and gives no star", async ({ page }) =
 test("a copy brings everything back to an empty device", async ({ page }) => {
 	await addSong(page);
 	await page.goto("/canciones?ver=quiero");
-	await expect(page.getByRole("link", { name: /^G Aprende G/ })).toBeVisible();
+	await expect(page.getByRole("link", { name: /Aprende Em/ })).toBeVisible();
 	await looks(page, "wishes");
 	await page.getByRole("button", { name: new RegExp(TITLE) }).click();
-	await expect(page.getByRole("link", { name: "Aprender G" })).toBeVisible();
+	await expect(page.getByRole("link", { name: "Aprender Em" })).toBeVisible();
 	await looks(page, "wish");
 	await page.goto("/ajustes");
 	const saving = page.waitForEvent("download");

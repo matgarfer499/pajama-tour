@@ -6,9 +6,9 @@ import { ChordChip } from "@/shared/ui/chord";
 const lyrics = tv({
 	slots: {
 		// Room below, so the last line can go up to where the eyes are.
-		root: "relative min-h-0 overflow-y-auto overscroll-contain rounded-t-[28px] bg-deep px-4.5 pt-4 pb-[40dvh] desk:rounded-[28px] desk:p-8 desk:pb-[60dvh] short:desk:p-4",
-		title: "mt-3 mb-1 text-base text-lilac first:mt-0",
-		line: "block w-full py-1.5 text-left leading-snug text-lilac transition-opacity",
+		root: "relative min-h-0 overflow-y-auto overscroll-contain rounded-t-[28px] bg-deep px-4.5 pt-4 after:block after:h-[40dvh] desk:rounded-[28px] desk:p-8 desk:after:h-[60dvh] short:desk:p-4",
+		title: "mb-1 text-base text-lilac",
+		line: "block min-h-11 w-full py-1.5 text-left leading-snug text-lilac transition-opacity",
 		segment: "relative inline-block max-w-full min-w-4 pr-px align-bottom whitespace-pre-wrap",
 		chip: "mb-0.5 block h-7 origin-bottom-left transition-transform",
 		now: "absolute bottom-0 left-0 h-0.75 rounded-full bg-sun transition-[width] duration-200 ease-linear",
@@ -63,7 +63,7 @@ export function Lyrics({
 		<div ref={root} className={rootStyle()}>
 			{sections.map(({ name, repeats, lines }, s) => (
 				// biome-ignore lint/suspicious/noArrayIndexKey: the order of a song does not change here
-				<section key={s}>
+				<section key={s} className="not-first:mt-5">
 					<h2 className={title()}>
 						{name}
 						{repeats > 1 && ` ×${repeats}`}

@@ -55,6 +55,12 @@ function Cover({ item, dim, children }: { item: Item; dim?: boolean; children: R
 	);
 }
 
+/** The way the lessons teach them, and last the ones no lesson has. */
+const inOrder = (chords: string[]) => {
+	const place = (chord: string) => (CHORDS as string[]).indexOf(chord) + 1 || CHORDS.length + 1;
+	return chords.sort((a, b) => place(a) - place(b));
+};
+
 const Missing = ({ chords }: { chords: string[] }) => (
 	<>
 		{chords.length > 1 ? "Te faltan" : "Te falta"}
@@ -77,7 +83,7 @@ export function Songs({ wanted }: { wanted: boolean }) {
 	const all = songs.map(({ id, body }): Item => {
 		const { sheet } = body;
 		const has = sheet && chordsIn(sheet.sections).length;
-		return { id, body, needs: has ? missing(sheet, known) : undefined };
+		return { id, body, needs: has ? inOrder(missing(sheet, known)) : undefined };
 	});
 	const ready = all.filter(({ needs }) => needs);
 	const wishes = all.filter(({ needs }) => !needs || needs.length);

@@ -22,7 +22,12 @@ export function TabBar() {
 	return (
 		<nav className={nav()} aria-label="Principal">
 			{TABS.map(({ to, icon: name, name: label }) => (
-				<Link key={to} to={to} activeOptions={{ exact: true }} className={tab()}>
+				<Link
+					key={to}
+					to={to}
+					activeOptions={{ exact: true, includeSearch: false }}
+					className={tab()}
+				>
 					<Icon name={name} className={icon()} />
 					{label}
 				</Link>

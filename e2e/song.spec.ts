@@ -180,12 +180,15 @@ test("a session never opens a song with chords still to learn", async ({ page })
 		// Am7 is not known; the easy version makes it Am.
 		const version = localStorage.getItem("version") ?? "1";
 		put("setting", "play-gotera", { value: `{"version":${version}}` });
+		// With the capo there, the app's own song asks for barre chords.
+		put("setting", "play-nevera", { value: '{"version":3,"capo":3}' });
 	});
 	await page.goto("/sesion?solo=song");
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText("La gotera");
 	await page.evaluate(() => localStorage.setItem("version", "3"));
 	await page.reload();
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText("La nevera canta bajito");
+	await expect(page.locator("[data-line]").first()).toHaveText("EmLa nevera canta baAmjito");
 });
 
 test("a part repeats until it is stopped, and gives no star", async ({ page }) => {

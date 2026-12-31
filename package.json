@@ -18,18 +18,18 @@
 		"e2e": "playwright test"
 	},
 	"dependencies": {
-		"@tanstack/react-router": "^1.171.0",
+		"@tanstack/react-router": "^1.172.1",
 		"pitchy": "^4.1.0",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",
-		"tailwind-variants": "^4.1.0",
+		"tailwind-variants": "^4.2.1",
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.12",
-		"@playwright/test": "^1.65.2",
+		"@playwright/test": "^1.66.1",
 		"@tailwindcss/vite": "^4.3.5",
-		"@tanstack/router-plugin": "^1.170.1",
+		"@tanstack/router-plugin": "^1.170.3",
 		"@types/node": "^26.6.12",
 		"@types/react": "^19.3.4",
 		"@types/react-dom": "^19.3.0",
@@ -37,7 +37,7 @@
 		"lefthook": "^2.3.3",
 		"tailwindcss": "^4.3.5",
 		"typescript": "^7.1.2",
-		"vite": "^8.4.5",
+		"vite": "^8.4.6",
 		"vitest": "^5.1.2",
 		"wrangler": "^4.177.0"
 	}
